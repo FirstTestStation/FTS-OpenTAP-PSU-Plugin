@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package Name="FTS_PSU"
+         xmlns="http://opentap.io/schemas/package"
+         InfoLink="https://firstteststation.github.io/FTS_Website/"
+         Version="1.0.0"
+         OS="Windows,Linux">
+
+  <Description>
+    FTS_PSU is a generic OpenTAP Power Supply plugin that supports SCPI-based
+    instruments using XML-defined command sets.
+    Supports single-output (E3644A) and multi-output / triple-output (E3631A) models.
+    Adding a new PSU model requires only a new XML file — no code changes needed.
+    More information: https://firstteststation.github.io/FTS_Website/
+  </Description>
+
+  <Owner>FirstTestStation</Owner>
+
+  <Files>
+
+    <!-- Main plugin DLL -->
+    <File Path="Packages/FTS_PSU/FTS_PSU.dll" SourcePath="FTS_PSU.dll">
+      <SetAssemblyInfo Attributes="Version"/>
+    </File>
+
+    <!-- Instrument XML definitions -->
+    <File Path="Packages/FTS_PSU/PsuModels/Keysight_E3644A.xml"
+          SourcePath="Packages/FTS_PSU/PsuModels/Keysight_E3644A.xml" />
+    <File Path="Packages/FTS_PSU/PsuModels/Keysight_E3631A.xml"
+          SourcePath="Packages/FTS_PSU/PsuModels/Keysight_E3631A.xml" />
+
+    <File Path="Packages/FTS_PSU/Validation/E3644A_PSU_Validation.TapPlan"
+      SourcePath="Packages/FTS_PSU/Validation/E3644A_PSU_Validation.TapPlan" />
+    <File Path="Packages/FTS_PSU/Validation/PSU.TapSettings"
+          SourcePath="Packages/FTS_PSU/Validation/PSU.TapSettings" />
+    
+    
+  </Files>
+
+</Package>

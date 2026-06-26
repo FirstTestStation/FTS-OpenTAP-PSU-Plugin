@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Keysight / Agilent E3644A
+  Single-output DC Power Supply
+  Ranges: 0-8V / 0-8A   or   0-20V / 0-4A  (auto-range)
+  Interface: GPIB / RS-232
+  
+  
+  Warning:  Some of the Debug option on OpenTAP Instruments interface will raise Framing Errors on the power Supply
+            These options need to be disabled:
+                - Send ViClear on Connect
+                - Send *CLS on Connect
+                
+ Note: Validated using RS-232 interface at 9600 baud, 8N2, DTR/DSR flow control. GPIB interface should work similarly but is not yet tested.
+  
+-->
+<PsuModels>
+  <Psu Model="E3644A">
+
+    <CommunicationSettings>
+      <UseOpcSync>true</UseOpcSync>
+    </CommunicationSettings>
+
+    <CommonCommands>
+      <!-- Remote / Local -->
+      <RemoteCommand>SYST:REM</RemoteCommand>
+      <LocalCommand>SYST:LOC</LocalCommand>
+
+      <!-- Output enable / disable -->
+      <OutputOnCommand>OUTP ON</OutputOnCommand>
+      <OutputOffCommand>OUTP OFF</OutputOffCommand>
+      <OutputQuery>OUTP?</OutputQuery>
+      <OutputOn>1</OutputOn>
+      <OutputOff>0</OutputOff>
+
+      <!-- Voltage programming -->
+      <VoltageCommand>VOLT {Value}</VoltageCommand>
+      <VoltageQuery>VOLT?</VoltageQuery>
+
+      <!-- Current limit programming -->
+      <CurrentCommand>CURR {Value}</CurrentCommand>
+      <CurrentQuery>CURR?</CurrentQuery>
+
+      <!-- Voltage range programming -->
+      <VoltageRangeCommand>VOLT:RANG {Value}</VoltageRangeCommand>
+      <VoltageRangeQuery>VOLT:RANG?</VoltageRangeQuery>
+
+
+      <!-- Measure actual output -->
+      <MeasVoltageQuery>MEAS:VOLT?</MeasVoltageQuery>
+      <MeasCurrentQuery>MEAS:CURR?</MeasCurrentQuery>
+
+      <!-- OVP -->
+      <OvpLevelCommand>VOLT:PROT {Value}</OvpLevelCommand>
+      <OvpLevelQuery>VOLT:PROT?</OvpLevelQuery>
+      <OvpStateOnCmd>VOLT:PROT:STAT ON</OvpStateOnCmd>
+      <OvpStateOffCmd>VOLT:PROT:STAT OFF</OvpStateOffCmd>
+      <OvpStateQuery>VOLT:PROT:STAT?</OvpStateQuery>
+
+      <!-- OCP -->
+      <OcpStateOnCmd></OcpStateOnCmd>
+      <OcpStateOffCmd></OcpStateOffCmd>
+      <OcpStateQuery></OcpStateQuery>
+
+      <!-- System error -->
+      <SystemErrorQuery>SYST:ERR?</SystemErrorQuery>
+
+      <!-- Tolerance for numeric validation (1%) -->
+      <ValidationTolerance>0.01</ValidationTolerance>
+    </CommonCommands>
+
+    <!--
+      E3644A is single-output — one channel covering both ranges.
+      The instrument auto-selects the range based on programmed values.
+      Low range:  0-8 V  / 0-8 A
+      High range: 0-20 V / 0-4 A
+    -->
+    <Channels>
+      <Channel Name="Output"
+               ScpiValue=""
+               VoltMin="0" VoltMax="20"
+               CurrMin="0" CurrMax="8"
+               Description="Single output — auto-range 0-8V/8A or 0-20V/4A" />
+    </Channels>
+
+
+    <VoltageRanges>
+      <PsuRange Name="P8V"  ScpiValue="P8V"  VoltMax="8.0"  />
+      <PsuRange Name="P20V" ScpiValue="P20V" VoltMax="20.0" />
+    </VoltageRanges>
+    
+
+    <!-- Predefined fixed commands (shown in PSU Command dropdown) -->
+    <Commands>
+      <Command Name="Output ON"  Scpi="OUTP ON"      Description="Enable output" />
+      <Command Name="Output OFF" Scpi="OUTP OFF"     Description="Disable output" />
+      <Command Name="Display ON" Scpi="DISP:STAT ON"     Description="Turn Display ON" />
+      <Command Name="Display OFF" Scpi="DISP:STAT OFF"     Description="Turn Display OFF" />
+      <Command Name="Clear"      Scpi="*CLS"         Description="Clear status registers" />
+      <Command Name="Reset"      Scpi="*RST"         Description="Reset to factory defaults" />
+      <Command Name="OVP Clear"  Scpi="VOLT:PROT:CLE" Description="Clear OVP trip latch" />
+      <Command Name="System Local"  Scpi="SYST:LOC" Description="Set PSU in Local mode" />
+      <Command Name="System Remote"  Scpi="SYST:REM" Description="Set PSU in remote mode" />
+      <Command Name="System Lock"  Scpi="SYST:RWL" Description="Set PSU in keyboard lock mode" />
+      <Command Name="Display Text Clear"  Scpi="DISP:TEXT:CLE" Description="Clear display text" />
+      
+    </Commands>
+
+    <!-- Parameterized commands -->
+    <ParamCommands>
+      <ParamCommand Name="Set Display Text"        Scpi="DISP:TEXT {Value}"       ParamLabel="Quoted string"    Description="Send Text on display" />
+      <ParamCommand Name="Set Voltage"        Scpi="VOLT {Value}"       ParamLabel="Voltage (V)"    Description="Program output voltage" />
+      <ParamCommand Name="Set Current"        Scpi="CURR {Value}"       ParamLabel="Current (A)"    Description="Program current limit" />
+      <ParamCommand Name="Set OVP Level"      Scpi="VOLT:PROT {Value}"  ParamLabel="OVP Level (V)"  Description="Set over-voltage protection level" />
+      <ParamCommand Name="Set Voltage Range"  Scpi="VOLT:RANG {Value}"  ParamLabel="Range"          Description="LOW=8V/8A range, HIGH=20V/4A range" />
+    </ParamCommands>
+
+    <!-- Predefined queries -->
+    <Queries>
+      <Query Name="IDN"          Scpi="*IDN?"           Description="Instrument identification" />
+      <Query Name="*TST?"          Scpi="*TST?"          Description="Run internal self-test (0 = pass)" />
+      <Query Name="*ESR?"          Scpi="*ESR?"          Description="Read Event Status Register" />
+      <Query Name="*STB?"          Scpi="*STB?"          Description="Read Status Byte Register" />
+      <Query Name="*OPC?"          Scpi="*OPC?"          Description="Return Operation Complete" />
+      <Query Name="Condition Register"          Scpi="STAT:QUES:COND?"  Description="Condition: 0:Output OFF, 1:CC mode, 2:CV mode, 3:Failure" />
+      <Query Name="Output State" Scpi="OUTP?"           Description="Query output enable state" />
+      <Query Name="Voltage Set"  Scpi="VOLT?"           Description="Query programmed voltage" />
+      <Query Name="Current Set"  Scpi="CURR?"           Description="Query programmed current limit" />
+      <Query Name="Meas Voltage" Scpi="MEAS:VOLT?"      Description="Measure actual output voltage" />
+      <Query Name="Meas Current" Scpi="MEAS:CURR?"      Description="Measure actual output current" />
+      <Query Name="OVP Level"    Scpi="VOLT:PROT?"      Description="Query OVP level" />
+      <Query Name="OVP State"    Scpi="VOLT:PROT:STAT?" Description="Query OVP enable state" />
+      <Query Name="OVP Trip"    Scpi="VOLT:PROT:TRIP?" Description="Query OVP Tripped state" />
+      <Query Name="System Error"        Scpi="SYST:ERR?"       Description="Query system error" />
+      <Query Name="Voltage Range" Scpi="VOLT:RANG?"     Description="Query active voltage range" />
+      <Query Name="Display Text" Scpi="DISP:TEXT:DATA?"     Description="Query display text" />
+    </Queries>
+
+  </Psu>
+</PsuModels>

@@ -1,0 +1,64 @@
+﻿<Project Sdk="Microsoft.NET.Sdk" ToolsVersion="Current">
+
+  <PropertyGroup>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0</AssemblyVersion>
+    <DebugWith>Editor</DebugWith>
+  </PropertyGroup>
+
+  <!-- OpenTAP packaging -->
+  <PropertyGroup>
+    <OpenTapPackageDefinitionPath>package.xml</OpenTapPackageDefinitionPath>
+    <CreateOpenTapPackage>false</CreateOpenTapPackage>
+    <InstallCreatedOpenTapPackage>false</InstallCreatedOpenTapPackage>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <CreateOpenTapPackage>true</CreateOpenTapPackage>
+  </PropertyGroup>
+
+  <!-- Source files to copy to output -->
+  <ItemGroup>
+    <None Include="PsuModels\*.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Validation\*.TapPlan">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <!-- Stage files into Packages\FTS_PSU\ for package.xml SourcePaths -->
+  <Target Name="StagePsuPackageFiles" AfterTargets="Build">
+    <ItemGroup>
+      <PsuModelFiles Include="$(OutDir)PsuModels\*.xml" />
+      <ValidationFiles Include="$(OutDir)Validation\*.TapPlan" />
+      <ValidationFiles Include="$(OutDir)Validation\*.TapSettings" />
+    </ItemGroup>
+    <MakeDir Directories="$(OutDir)Packages\FTS_PSU\PsuModels" />
+    <MakeDir Directories="$(OutDir)Packages\FTS_PSU\Validation" />
+    <Copy SourceFiles="@(PsuModelFiles)" DestinationFolder="$(OutDir)Packages\FTS_PSU\PsuModels\" />
+    <Copy SourceFiles="@(ValidationFiles)" DestinationFolder="$(OutDir)Packages\FTS_PSU\Validation\" />
+  </Target>
+
+  <ItemGroup>
+    <PackageReference Include="OpenTAP" Version="9.32.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Validation\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Validation\E3644A_PSU_Validation.TapPlan">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Validation\PSU.TapSettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
