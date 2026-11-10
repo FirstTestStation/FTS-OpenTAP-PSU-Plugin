@@ -19,6 +19,7 @@ namespace FTS_PSU
     public class PsuXmlItem
     {
         public string Name        { get; set; }
+        public string Alias       { get; set; }   // standard name stored in the TapPlan (defaults to Name)
         public string ScpiValue   { get; set; }
         public string Description { get; set; }
     }
@@ -27,6 +28,7 @@ namespace FTS_PSU
     public class PsuParamCmd
     {
         public string Name        { get; set; }
+        public string Alias       { get; set; }   // standard name stored in the TapPlan (defaults to Name)
         public string Scpi        { get; set; }
         public string Description { get; set; }
         public string ParamLabel  { get; set; }
@@ -39,6 +41,7 @@ namespace FTS_PSU
     public class PsuChannel
     {
         public string Name       { get; set; }   // e.g. "CH1", "P6V", "P25V"
+        public string Alias      { get; set; }   // standard name stored in the TapPlan, e.g. "CH1" (defaults to Name)
         public string ScpiValue  { get; set; }   // e.g. "1", "P6V"
         public double VoltMin    { get; set; }
         public double VoltMax    { get; set; }
@@ -51,6 +54,7 @@ namespace FTS_PSU
     public class PsuRange
     {
         public string Name { get; set; }   // Display name:  "P8V", "P50V"
+        public string Alias { get; set; }  // standard name stored in the TapPlan, e.g. "Low" (defaults to Name)
         public string ScpiValue { get; set; }   // Sent to SCPI:  "P8V", "P50V"
         public double VoltMax { get; set; }   // Validation:     8.0,  50.0
     }

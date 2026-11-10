@@ -1,0 +1,620 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tektronix PWS4000 series linear DC power supplies
+  PWS4205 (20 V / 5 A), PWS4305 (30 V / 5 A), PWS4323 (32 V / 3 A), PWS4602 (60 V / 2.5 A), PWS4721 (72 V / 1.2 A)
+  Single-output instruments. Interface: USB (USBTMC, VISA) or GPIB through the TEK-USB-488 adapter.
+  Reference: PWS4000 Series Programmer Manual 077-0481-03. Voltage/current ratings come from the datasheet.
+
+  Aliases:
+    Alias = standard instrument-independent name stored in the TapPlan (same vocabulary as Keysight_E3644A.xml).
+    Name / Scpi / ScpiValue = what the test step shows and what is sent to this model.
+
+  Differences vs E3644A:
+    - one output only: no INST:SEL and no output-channel argument in the manual, so ChannelSelectCommand is empty
+    - no OCP and no display commands
+    - VOLT:RANG is a Max Voltage limit (continuous value), not a range selection: exposed as the MaxVoltage alias
+    - VOLT:PROT:CLE does not exist: the trip latch is cleared with OUTP:PROT:CLE
+    - *SAV / *RCL use setup memories 1 to 40
+-->
+<PsuModels>
+  <Psu Model="PWS4205">
+
+    <CommunicationSettings>
+      <!-- *OPC? is documented; each command takes about 20 ms. Set to false if the USB link shows timeouts -->
+      <UseOpcSync>true</UseOpcSync>
+    </CommunicationSettings>
+
+    <CommonCommands>
+      <!-- Remote / Local -->
+      <RemoteCommand>SYST:REM</RemoteCommand>
+      <LocalCommand>SYST:LOC</LocalCommand>
+
+      <!-- Output enable / disable -->
+      <OutputOnCommand>OUTP ON</OutputOnCommand>
+      <OutputOffCommand>OUTP OFF</OutputOffCommand>
+      <OutputQuery>OUTP?</OutputQuery>
+      <OutputOn>1</OutputOn>
+      <OutputOff>0</OutputOff>
+
+      <!-- Single output: no channel selection -->
+      <ChannelSelectCommand></ChannelSelectCommand>
+      <ChannelSelectQuery></ChannelSelectQuery>
+
+      <!-- Voltage programming -->
+      <VoltageCommand>VOLT {Value}</VoltageCommand>
+      <VoltageQuery>VOLT?</VoltageQuery>
+
+      <!-- Current limit programming -->
+      <CurrentCommand>CURR {Value}</CurrentCommand>
+      <CurrentQuery>CURR?</CurrentQuery>
+
+      <!-- No voltage range selection (VOLT:RANG is the Max Voltage limit, see ParamCommands) -->
+      <VoltageRangeCommand></VoltageRangeCommand>
+      <VoltageRangeQuery></VoltageRangeQuery>
+
+      <!-- Measure actual output -->
+      <MeasVoltageQuery>MEAS:VOLT?</MeasVoltageQuery>
+      <MeasCurrentQuery>MEAS:CURR?</MeasCurrentQuery>
+
+      <!-- OVP: threshold 1 V up to about 110 percent of the rated voltage -->
+      <OvpLevelCommand>VOLT:PROT {Value}</OvpLevelCommand>
+      <OvpLevelQuery>VOLT:PROT?</OvpLevelQuery>
+      <OvpStateOnCmd>VOLT:PROT:STAT ON</OvpStateOnCmd>
+      <OvpStateOffCmd>VOLT:PROT:STAT OFF</OvpStateOffCmd>
+      <OvpStateQuery>VOLT:PROT:STAT?</OvpStateQuery>
+
+      <!-- OCP: not available -->
+      <OcpLevelCommand></OcpLevelCommand>
+      <OcpLevelQuery></OcpLevelQuery>
+      <OcpStateOnCmd></OcpStateOnCmd>
+      <OcpStateOffCmd></OcpStateOffCmd>
+      <OcpStateQuery></OcpStateQuery>
+
+      <!-- System error -->
+      <SystemErrorQuery>SYST:ERR?</SystemErrorQuery>
+
+      <!-- Tolerance for numeric validation (1%) -->
+      <ValidationTolerance>0.01</ValidationTolerance>
+    </CommonCommands>
+
+    <!-- Single output. ScpiValue is empty because no channel argument exists -->
+    <Channels>
+      <Channel Name="Output" Alias="CH1"
+               ScpiValue=""
+               VoltMin="0" VoltMax="20"
+               CurrMin="0" CurrMax="5"
+               Description="Single output, 0-20 V / 0-5 A" />
+    </Channels>
+
+    <!-- Predefined fixed commands (shown in PSU Command dropdown) -->
+    <Commands>
+      <Command Name="Output ON"  Alias="OutputOn"  Scpi="OUTP ON"        Description="Enable output" />
+      <Command Name="Output OFF" Alias="OutputOff" Scpi="OUTP OFF"       Description="Disable output" />
+      <Command Name="Clear"      Alias="ClearStatus" Scpi="*CLS"         Description="Clear status registers" />
+      <Command Name="Reset"      Alias="Reset"     Scpi="*RST"           Description="Reset to default settings (stored settings are kept)" />
+      <Command Name="OVP Clear"  Alias="OvpClear"  Scpi="OUTP:PROT:CLE"  Description="Clear OVP, over-temperature or remote-inhibit trip" />
+      <Command Name="System Local"  Alias="Local"  Scpi="SYST:LOC"       Description="Set PSU in Local mode" />
+      <Command Name="System Remote" Alias="Remote" Scpi="SYST:REM"       Description="Set PSU in remote mode" />
+      <Command Name="System Lock"   Alias="RemoteLockout" Scpi="SYST:RWL" Description="Set PSU in remote mode and lock the front panel" />
+      <Command Name="Software Trigger" Alias="SoftwareTrigger" Scpi="*TRG" Description="Generate a trigger event (list mode)" />
+      <Command Name="Wait"       Alias="Wait"      Scpi="*WAI"           Description="Wait until pending operations are complete" />
+    </Commands>
+
+    <!-- Parameterized commands -->
+    <ParamCommands>
+      <ParamCommand Name="Set Voltage"   Alias="Voltage"  Scpi="VOLT {Value}"      ParamLabel="Voltage (V)"    Description="Program output voltage" />
+      <ParamCommand Name="Set Current"   Alias="Current"  Scpi="CURR {Value}"      ParamLabel="Current (A)"    Description="Program current limit" />
+      <ParamCommand Name="Set OVP Level" Alias="OvpLevel" Scpi="VOLT:PROT {Value}" ParamLabel="OVP Level (V)"  Description="Set over-voltage protection threshold" />
+      <ParamCommand Name="Set Max Voltage" Alias="MaxVoltage" Scpi="VOLT:RANG {Value}" ParamLabel="Max Voltage (V)" Description="Limit the maximum voltage that can be programmed (cannot turn the output off, unlike OVP)" />
+      <ParamCommand Name="Set Power-On State" Alias="PowerOnState" Scpi="OUTP:PON {Value}" ParamLabel="RST or RCL0" Description="RST = output off at power-up, RCL0 = output restored to its last state" />
+      <ParamCommand Name="Save State 1 to 40"   Alias="SaveState"   Scpi="*SAV {Value}" ParamLabel="Memory (1-40)" Description="Save the instrument state to a setup memory" />
+      <ParamCommand Name="Recall State 1 to 40" Alias="RecallState" Scpi="*RCL {Value}" ParamLabel="Memory (1-40)" Description="Recall the instrument state from a setup memory" />
+      <ParamCommand Name="Key Beep"      Alias="Beep"     Scpi="CONF:SOUN {Value}" ParamLabel="ON or OFF"      Description="Turn the key beep on or off" />
+    </ParamCommands>
+
+    <!-- Predefined queries -->
+    <Queries>
+      <Query Name="IDN"      Alias="Identification" Scpi="*IDN?" Description="Instrument identification" />
+      <Query Name="*TST?"    Alias="SelfTest"       Scpi="*TST?" Description="Run internal self-test (0 = pass)" />
+      <Query Name="*ESR?"    Alias="EventStatus"    Scpi="*ESR?" Description="Read Event Status Register" />
+      <Query Name="*STB?"    Alias="StatusByte"     Scpi="*STB?" Description="Read Status Byte Register" />
+      <Query Name="*OPC?"    Alias="OperationComplete" Scpi="*OPC?" Description="Return Operation Complete" />
+      <Query Name="Condition Register" Alias="QuestionableCondition" Scpi="STAT:QUES:COND?" Description="Questionable condition: bit0 OV, bit1 OT, bit2 UNR (out of regulation)" />
+      <Query Name="Operation Condition" Alias="OperationCondition" Scpi="STAT:OPER:COND?" Description="Operation condition: bit2 CV mode, bit3 CC mode, bit1 waiting for trigger" />
+      <Query Name="Output State" Alias="OutputState" Scpi="OUTP?"        Description="Query output enable state" />
+      <Query Name="Voltage Set"  Alias="Voltage"     Scpi="VOLT?"        Description="Query programmed voltage" />
+      <Query Name="Current Set"  Alias="Current"     Scpi="CURR?"        Description="Query programmed current limit" />
+      <Query Name="Meas Voltage" Alias="MeasVoltage" Scpi="MEAS:VOLT?"   Description="Measure actual output voltage" />
+      <Query Name="Meas Current" Alias="MeasCurrent" Scpi="MEAS:CURR?"   Description="Measure actual output current" />
+      <Query Name="Meas Power"   Alias="MeasPower"   Scpi="FETC:POW?"    Description="Output power from the last measurements (FETCh only)" />
+      <Query Name="OVP Level"    Alias="OvpLevel"    Scpi="VOLT:PROT?"   Description="Query OVP level" />
+      <Query Name="OVP State"    Alias="OvpState"    Scpi="VOLT:PROT:STAT?" Description="Query OVP enable state" />
+      <Query Name="Max Voltage"  Alias="MaxVoltage"  Scpi="VOLT:RANG?"   Description="Query the maximum programmable voltage limit" />
+      <Query Name="Power-On State" Alias="PowerOnState" Scpi="OUTP:PON?" Description="Query output state at power-up (RST or RCL0)" />
+      <Query Name="System Error" Alias="ErrorQuery"  Scpi="SYST:ERR?"    Description="Query system error" />
+      <Query Name="Version"      Alias="Version"     Scpi="SYST:VERS?"   Description="Query SCPI version" />
+    </Queries>
+
+  </Psu>
+
+  <Psu Model="PWS4305">
+
+    <CommunicationSettings>
+      <!-- *OPC? is documented; each command takes about 20 ms. Set to false if the USB link shows timeouts -->
+      <UseOpcSync>true</UseOpcSync>
+    </CommunicationSettings>
+
+    <CommonCommands>
+      <!-- Remote / Local -->
+      <RemoteCommand>SYST:REM</RemoteCommand>
+      <LocalCommand>SYST:LOC</LocalCommand>
+
+      <!-- Output enable / disable -->
+      <OutputOnCommand>OUTP ON</OutputOnCommand>
+      <OutputOffCommand>OUTP OFF</OutputOffCommand>
+      <OutputQuery>OUTP?</OutputQuery>
+      <OutputOn>1</OutputOn>
+      <OutputOff>0</OutputOff>
+
+      <!-- Single output: no channel selection -->
+      <ChannelSelectCommand></ChannelSelectCommand>
+      <ChannelSelectQuery></ChannelSelectQuery>
+
+      <!-- Voltage programming -->
+      <VoltageCommand>VOLT {Value}</VoltageCommand>
+      <VoltageQuery>VOLT?</VoltageQuery>
+
+      <!-- Current limit programming -->
+      <CurrentCommand>CURR {Value}</CurrentCommand>
+      <CurrentQuery>CURR?</CurrentQuery>
+
+      <!-- No voltage range selection (VOLT:RANG is the Max Voltage limit, see ParamCommands) -->
+      <VoltageRangeCommand></VoltageRangeCommand>
+      <VoltageRangeQuery></VoltageRangeQuery>
+
+      <!-- Measure actual output -->
+      <MeasVoltageQuery>MEAS:VOLT?</MeasVoltageQuery>
+      <MeasCurrentQuery>MEAS:CURR?</MeasCurrentQuery>
+
+      <!-- OVP: threshold 1 V up to about 110 percent of the rated voltage -->
+      <OvpLevelCommand>VOLT:PROT {Value}</OvpLevelCommand>
+      <OvpLevelQuery>VOLT:PROT?</OvpLevelQuery>
+      <OvpStateOnCmd>VOLT:PROT:STAT ON</OvpStateOnCmd>
+      <OvpStateOffCmd>VOLT:PROT:STAT OFF</OvpStateOffCmd>
+      <OvpStateQuery>VOLT:PROT:STAT?</OvpStateQuery>
+
+      <!-- OCP: not available -->
+      <OcpLevelCommand></OcpLevelCommand>
+      <OcpLevelQuery></OcpLevelQuery>
+      <OcpStateOnCmd></OcpStateOnCmd>
+      <OcpStateOffCmd></OcpStateOffCmd>
+      <OcpStateQuery></OcpStateQuery>
+
+      <!-- System error -->
+      <SystemErrorQuery>SYST:ERR?</SystemErrorQuery>
+
+      <!-- Tolerance for numeric validation (1%) -->
+      <ValidationTolerance>0.01</ValidationTolerance>
+    </CommonCommands>
+
+    <!-- Single output. ScpiValue is empty because no channel argument exists -->
+    <Channels>
+      <Channel Name="Output" Alias="CH1"
+               ScpiValue=""
+               VoltMin="0" VoltMax="30"
+               CurrMin="0" CurrMax="5"
+               Description="Single output, 0-30 V / 0-5 A" />
+    </Channels>
+
+    <!-- Predefined fixed commands (shown in PSU Command dropdown) -->
+    <Commands>
+      <Command Name="Output ON"  Alias="OutputOn"  Scpi="OUTP ON"        Description="Enable output" />
+      <Command Name="Output OFF" Alias="OutputOff" Scpi="OUTP OFF"       Description="Disable output" />
+      <Command Name="Clear"      Alias="ClearStatus" Scpi="*CLS"         Description="Clear status registers" />
+      <Command Name="Reset"      Alias="Reset"     Scpi="*RST"           Description="Reset to default settings (stored settings are kept)" />
+      <Command Name="OVP Clear"  Alias="OvpClear"  Scpi="OUTP:PROT:CLE"  Description="Clear OVP, over-temperature or remote-inhibit trip" />
+      <Command Name="System Local"  Alias="Local"  Scpi="SYST:LOC"       Description="Set PSU in Local mode" />
+      <Command Name="System Remote" Alias="Remote" Scpi="SYST:REM"       Description="Set PSU in remote mode" />
+      <Command Name="System Lock"   Alias="RemoteLockout" Scpi="SYST:RWL" Description="Set PSU in remote mode and lock the front panel" />
+      <Command Name="Software Trigger" Alias="SoftwareTrigger" Scpi="*TRG" Description="Generate a trigger event (list mode)" />
+      <Command Name="Wait"       Alias="Wait"      Scpi="*WAI"           Description="Wait until pending operations are complete" />
+    </Commands>
+
+    <!-- Parameterized commands -->
+    <ParamCommands>
+      <ParamCommand Name="Set Voltage"   Alias="Voltage"  Scpi="VOLT {Value}"      ParamLabel="Voltage (V)"    Description="Program output voltage" />
+      <ParamCommand Name="Set Current"   Alias="Current"  Scpi="CURR {Value}"      ParamLabel="Current (A)"    Description="Program current limit" />
+      <ParamCommand Name="Set OVP Level" Alias="OvpLevel" Scpi="VOLT:PROT {Value}" ParamLabel="OVP Level (V)"  Description="Set over-voltage protection threshold" />
+      <ParamCommand Name="Set Max Voltage" Alias="MaxVoltage" Scpi="VOLT:RANG {Value}" ParamLabel="Max Voltage (V)" Description="Limit the maximum voltage that can be programmed (cannot turn the output off, unlike OVP)" />
+      <ParamCommand Name="Set Power-On State" Alias="PowerOnState" Scpi="OUTP:PON {Value}" ParamLabel="RST or RCL0" Description="RST = output off at power-up, RCL0 = output restored to its last state" />
+      <ParamCommand Name="Save State 1 to 40"   Alias="SaveState"   Scpi="*SAV {Value}" ParamLabel="Memory (1-40)" Description="Save the instrument state to a setup memory" />
+      <ParamCommand Name="Recall State 1 to 40" Alias="RecallState" Scpi="*RCL {Value}" ParamLabel="Memory (1-40)" Description="Recall the instrument state from a setup memory" />
+      <ParamCommand Name="Key Beep"      Alias="Beep"     Scpi="CONF:SOUN {Value}" ParamLabel="ON or OFF"      Description="Turn the key beep on or off" />
+    </ParamCommands>
+
+    <!-- Predefined queries -->
+    <Queries>
+      <Query Name="IDN"      Alias="Identification" Scpi="*IDN?" Description="Instrument identification" />
+      <Query Name="*TST?"    Alias="SelfTest"       Scpi="*TST?" Description="Run internal self-test (0 = pass)" />
+      <Query Name="*ESR?"    Alias="EventStatus"    Scpi="*ESR?" Description="Read Event Status Register" />
+      <Query Name="*STB?"    Alias="StatusByte"     Scpi="*STB?" Description="Read Status Byte Register" />
+      <Query Name="*OPC?"    Alias="OperationComplete" Scpi="*OPC?" Description="Return Operation Complete" />
+      <Query Name="Condition Register" Alias="QuestionableCondition" Scpi="STAT:QUES:COND?" Description="Questionable condition: bit0 OV, bit1 OT, bit2 UNR (out of regulation)" />
+      <Query Name="Operation Condition" Alias="OperationCondition" Scpi="STAT:OPER:COND?" Description="Operation condition: bit2 CV mode, bit3 CC mode, bit1 waiting for trigger" />
+      <Query Name="Output State" Alias="OutputState" Scpi="OUTP?"        Description="Query output enable state" />
+      <Query Name="Voltage Set"  Alias="Voltage"     Scpi="VOLT?"        Description="Query programmed voltage" />
+      <Query Name="Current Set"  Alias="Current"     Scpi="CURR?"        Description="Query programmed current limit" />
+      <Query Name="Meas Voltage" Alias="MeasVoltage" Scpi="MEAS:VOLT?"   Description="Measure actual output voltage" />
+      <Query Name="Meas Current" Alias="MeasCurrent" Scpi="MEAS:CURR?"   Description="Measure actual output current" />
+      <Query Name="Meas Power"   Alias="MeasPower"   Scpi="FETC:POW?"    Description="Output power from the last measurements (FETCh only)" />
+      <Query Name="OVP Level"    Alias="OvpLevel"    Scpi="VOLT:PROT?"   Description="Query OVP level" />
+      <Query Name="OVP State"    Alias="OvpState"    Scpi="VOLT:PROT:STAT?" Description="Query OVP enable state" />
+      <Query Name="Max Voltage"  Alias="MaxVoltage"  Scpi="VOLT:RANG?"   Description="Query the maximum programmable voltage limit" />
+      <Query Name="Power-On State" Alias="PowerOnState" Scpi="OUTP:PON?" Description="Query output state at power-up (RST or RCL0)" />
+      <Query Name="System Error" Alias="ErrorQuery"  Scpi="SYST:ERR?"    Description="Query system error" />
+      <Query Name="Version"      Alias="Version"     Scpi="SYST:VERS?"   Description="Query SCPI version" />
+    </Queries>
+
+  </Psu>
+
+  <Psu Model="PWS4323">
+
+    <CommunicationSettings>
+      <!-- *OPC? is documented; each command takes about 20 ms. Set to false if the USB link shows timeouts -->
+      <UseOpcSync>true</UseOpcSync>
+    </CommunicationSettings>
+
+    <CommonCommands>
+      <!-- Remote / Local -->
+      <RemoteCommand>SYST:REM</RemoteCommand>
+      <LocalCommand>SYST:LOC</LocalCommand>
+
+      <!-- Output enable / disable -->
+      <OutputOnCommand>OUTP ON</OutputOnCommand>
+      <OutputOffCommand>OUTP OFF</OutputOffCommand>
+      <OutputQuery>OUTP?</OutputQuery>
+      <OutputOn>1</OutputOn>
+      <OutputOff>0</OutputOff>
+
+      <!-- Single output: no channel selection -->
+      <ChannelSelectCommand></ChannelSelectCommand>
+      <ChannelSelectQuery></ChannelSelectQuery>
+
+      <!-- Voltage programming -->
+      <VoltageCommand>VOLT {Value}</VoltageCommand>
+      <VoltageQuery>VOLT?</VoltageQuery>
+
+      <!-- Current limit programming -->
+      <CurrentCommand>CURR {Value}</CurrentCommand>
+      <CurrentQuery>CURR?</CurrentQuery>
+
+      <!-- No voltage range selection (VOLT:RANG is the Max Voltage limit, see ParamCommands) -->
+      <VoltageRangeCommand></VoltageRangeCommand>
+      <VoltageRangeQuery></VoltageRangeQuery>
+
+      <!-- Measure actual output -->
+      <MeasVoltageQuery>MEAS:VOLT?</MeasVoltageQuery>
+      <MeasCurrentQuery>MEAS:CURR?</MeasCurrentQuery>
+
+      <!-- OVP: threshold 1 V up to about 110 percent of the rated voltage -->
+      <OvpLevelCommand>VOLT:PROT {Value}</OvpLevelCommand>
+      <OvpLevelQuery>VOLT:PROT?</OvpLevelQuery>
+      <OvpStateOnCmd>VOLT:PROT:STAT ON</OvpStateOnCmd>
+      <OvpStateOffCmd>VOLT:PROT:STAT OFF</OvpStateOffCmd>
+      <OvpStateQuery>VOLT:PROT:STAT?</OvpStateQuery>
+
+      <!-- OCP: not available -->
+      <OcpLevelCommand></OcpLevelCommand>
+      <OcpLevelQuery></OcpLevelQuery>
+      <OcpStateOnCmd></OcpStateOnCmd>
+      <OcpStateOffCmd></OcpStateOffCmd>
+      <OcpStateQuery></OcpStateQuery>
+
+      <!-- System error -->
+      <SystemErrorQuery>SYST:ERR?</SystemErrorQuery>
+
+      <!-- Tolerance for numeric validation (1%) -->
+      <ValidationTolerance>0.01</ValidationTolerance>
+    </CommonCommands>
+
+    <!-- Single output. ScpiValue is empty because no channel argument exists -->
+    <Channels>
+      <Channel Name="Output" Alias="CH1"
+               ScpiValue=""
+               VoltMin="0" VoltMax="32"
+               CurrMin="0" CurrMax="3"
+               Description="Single output, 0-32 V / 0-3 A" />
+    </Channels>
+
+    <!-- Predefined fixed commands (shown in PSU Command dropdown) -->
+    <Commands>
+      <Command Name="Output ON"  Alias="OutputOn"  Scpi="OUTP ON"        Description="Enable output" />
+      <Command Name="Output OFF" Alias="OutputOff" Scpi="OUTP OFF"       Description="Disable output" />
+      <Command Name="Clear"      Alias="ClearStatus" Scpi="*CLS"         Description="Clear status registers" />
+      <Command Name="Reset"      Alias="Reset"     Scpi="*RST"           Description="Reset to default settings (stored settings are kept)" />
+      <Command Name="OVP Clear"  Alias="OvpClear"  Scpi="OUTP:PROT:CLE"  Description="Clear OVP, over-temperature or remote-inhibit trip" />
+      <Command Name="System Local"  Alias="Local"  Scpi="SYST:LOC"       Description="Set PSU in Local mode" />
+      <Command Name="System Remote" Alias="Remote" Scpi="SYST:REM"       Description="Set PSU in remote mode" />
+      <Command Name="System Lock"   Alias="RemoteLockout" Scpi="SYST:RWL" Description="Set PSU in remote mode and lock the front panel" />
+      <Command Name="Software Trigger" Alias="SoftwareTrigger" Scpi="*TRG" Description="Generate a trigger event (list mode)" />
+      <Command Name="Wait"       Alias="Wait"      Scpi="*WAI"           Description="Wait until pending operations are complete" />
+    </Commands>
+
+    <!-- Parameterized commands -->
+    <ParamCommands>
+      <ParamCommand Name="Set Voltage"   Alias="Voltage"  Scpi="VOLT {Value}"      ParamLabel="Voltage (V)"    Description="Program output voltage" />
+      <ParamCommand Name="Set Current"   Alias="Current"  Scpi="CURR {Value}"      ParamLabel="Current (A)"    Description="Program current limit" />
+      <ParamCommand Name="Set OVP Level" Alias="OvpLevel" Scpi="VOLT:PROT {Value}" ParamLabel="OVP Level (V)"  Description="Set over-voltage protection threshold" />
+      <ParamCommand Name="Set Max Voltage" Alias="MaxVoltage" Scpi="VOLT:RANG {Value}" ParamLabel="Max Voltage (V)" Description="Limit the maximum voltage that can be programmed (cannot turn the output off, unlike OVP)" />
+      <ParamCommand Name="Set Power-On State" Alias="PowerOnState" Scpi="OUTP:PON {Value}" ParamLabel="RST or RCL0" Description="RST = output off at power-up, RCL0 = output restored to its last state" />
+      <ParamCommand Name="Save State 1 to 40"   Alias="SaveState"   Scpi="*SAV {Value}" ParamLabel="Memory (1-40)" Description="Save the instrument state to a setup memory" />
+      <ParamCommand Name="Recall State 1 to 40" Alias="RecallState" Scpi="*RCL {Value}" ParamLabel="Memory (1-40)" Description="Recall the instrument state from a setup memory" />
+      <ParamCommand Name="Key Beep"      Alias="Beep"     Scpi="CONF:SOUN {Value}" ParamLabel="ON or OFF"      Description="Turn the key beep on or off" />
+    </ParamCommands>
+
+    <!-- Predefined queries -->
+    <Queries>
+      <Query Name="IDN"      Alias="Identification" Scpi="*IDN?" Description="Instrument identification" />
+      <Query Name="*TST?"    Alias="SelfTest"       Scpi="*TST?" Description="Run internal self-test (0 = pass)" />
+      <Query Name="*ESR?"    Alias="EventStatus"    Scpi="*ESR?" Description="Read Event Status Register" />
+      <Query Name="*STB?"    Alias="StatusByte"     Scpi="*STB?" Description="Read Status Byte Register" />
+      <Query Name="*OPC?"    Alias="OperationComplete" Scpi="*OPC?" Description="Return Operation Complete" />
+      <Query Name="Condition Register" Alias="QuestionableCondition" Scpi="STAT:QUES:COND?" Description="Questionable condition: bit0 OV, bit1 OT, bit2 UNR (out of regulation)" />
+      <Query Name="Operation Condition" Alias="OperationCondition" Scpi="STAT:OPER:COND?" Description="Operation condition: bit2 CV mode, bit3 CC mode, bit1 waiting for trigger" />
+      <Query Name="Output State" Alias="OutputState" Scpi="OUTP?"        Description="Query output enable state" />
+      <Query Name="Voltage Set"  Alias="Voltage"     Scpi="VOLT?"        Description="Query programmed voltage" />
+      <Query Name="Current Set"  Alias="Current"     Scpi="CURR?"        Description="Query programmed current limit" />
+      <Query Name="Meas Voltage" Alias="MeasVoltage" Scpi="MEAS:VOLT?"   Description="Measure actual output voltage" />
+      <Query Name="Meas Current" Alias="MeasCurrent" Scpi="MEAS:CURR?"   Description="Measure actual output current" />
+      <Query Name="Meas Power"   Alias="MeasPower"   Scpi="FETC:POW?"    Description="Output power from the last measurements (FETCh only)" />
+      <Query Name="OVP Level"    Alias="OvpLevel"    Scpi="VOLT:PROT?"   Description="Query OVP level" />
+      <Query Name="OVP State"    Alias="OvpState"    Scpi="VOLT:PROT:STAT?" Description="Query OVP enable state" />
+      <Query Name="Max Voltage"  Alias="MaxVoltage"  Scpi="VOLT:RANG?"   Description="Query the maximum programmable voltage limit" />
+      <Query Name="Power-On State" Alias="PowerOnState" Scpi="OUTP:PON?" Description="Query output state at power-up (RST or RCL0)" />
+      <Query Name="System Error" Alias="ErrorQuery"  Scpi="SYST:ERR?"    Description="Query system error" />
+      <Query Name="Version"      Alias="Version"     Scpi="SYST:VERS?"   Description="Query SCPI version" />
+    </Queries>
+
+  </Psu>
+
+  <Psu Model="PWS4602">
+
+    <CommunicationSettings>
+      <!-- *OPC? is documented; each command takes about 20 ms. Set to false if the USB link shows timeouts -->
+      <UseOpcSync>true</UseOpcSync>
+    </CommunicationSettings>
+
+    <CommonCommands>
+      <!-- Remote / Local -->
+      <RemoteCommand>SYST:REM</RemoteCommand>
+      <LocalCommand>SYST:LOC</LocalCommand>
+
+      <!-- Output enable / disable -->
+      <OutputOnCommand>OUTP ON</OutputOnCommand>
+      <OutputOffCommand>OUTP OFF</OutputOffCommand>
+      <OutputQuery>OUTP?</OutputQuery>
+      <OutputOn>1</OutputOn>
+      <OutputOff>0</OutputOff>
+
+      <!-- Single output: no channel selection -->
+      <ChannelSelectCommand></ChannelSelectCommand>
+      <ChannelSelectQuery></ChannelSelectQuery>
+
+      <!-- Voltage programming -->
+      <VoltageCommand>VOLT {Value}</VoltageCommand>
+      <VoltageQuery>VOLT?</VoltageQuery>
+
+      <!-- Current limit programming -->
+      <CurrentCommand>CURR {Value}</CurrentCommand>
+      <CurrentQuery>CURR?</CurrentQuery>
+
+      <!-- No voltage range selection (VOLT:RANG is the Max Voltage limit, see ParamCommands) -->
+      <VoltageRangeCommand></VoltageRangeCommand>
+      <VoltageRangeQuery></VoltageRangeQuery>
+
+      <!-- Measure actual output -->
+      <MeasVoltageQuery>MEAS:VOLT?</MeasVoltageQuery>
+      <MeasCurrentQuery>MEAS:CURR?</MeasCurrentQuery>
+
+      <!-- OVP: threshold 1 V up to about 110 percent of the rated voltage -->
+      <OvpLevelCommand>VOLT:PROT {Value}</OvpLevelCommand>
+      <OvpLevelQuery>VOLT:PROT?</OvpLevelQuery>
+      <OvpStateOnCmd>VOLT:PROT:STAT ON</OvpStateOnCmd>
+      <OvpStateOffCmd>VOLT:PROT:STAT OFF</OvpStateOffCmd>
+      <OvpStateQuery>VOLT:PROT:STAT?</OvpStateQuery>
+
+      <!-- OCP: not available -->
+      <OcpLevelCommand></OcpLevelCommand>
+      <OcpLevelQuery></OcpLevelQuery>
+      <OcpStateOnCmd></OcpStateOnCmd>
+      <OcpStateOffCmd></OcpStateOffCmd>
+      <OcpStateQuery></OcpStateQuery>
+
+      <!-- System error -->
+      <SystemErrorQuery>SYST:ERR?</SystemErrorQuery>
+
+      <!-- Tolerance for numeric validation (1%) -->
+      <ValidationTolerance>0.01</ValidationTolerance>
+    </CommonCommands>
+
+    <!-- Single output. ScpiValue is empty because no channel argument exists -->
+    <Channels>
+      <Channel Name="Output" Alias="CH1"
+               ScpiValue=""
+               VoltMin="0" VoltMax="60"
+               CurrMin="0" CurrMax="2.5"
+               Description="Single output, 0-60 V / 0-2.5 A" />
+    </Channels>
+
+    <!-- Predefined fixed commands (shown in PSU Command dropdown) -->
+    <Commands>
+      <Command Name="Output ON"  Alias="OutputOn"  Scpi="OUTP ON"        Description="Enable output" />
+      <Command Name="Output OFF" Alias="OutputOff" Scpi="OUTP OFF"       Description="Disable output" />
+      <Command Name="Clear"      Alias="ClearStatus" Scpi="*CLS"         Description="Clear status registers" />
+      <Command Name="Reset"      Alias="Reset"     Scpi="*RST"           Description="Reset to default settings (stored settings are kept)" />
+      <Command Name="OVP Clear"  Alias="OvpClear"  Scpi="OUTP:PROT:CLE"  Description="Clear OVP, over-temperature or remote-inhibit trip" />
+      <Command Name="System Local"  Alias="Local"  Scpi="SYST:LOC"       Description="Set PSU in Local mode" />
+      <Command Name="System Remote" Alias="Remote" Scpi="SYST:REM"       Description="Set PSU in remote mode" />
+      <Command Name="System Lock"   Alias="RemoteLockout" Scpi="SYST:RWL" Description="Set PSU in remote mode and lock the front panel" />
+      <Command Name="Software Trigger" Alias="SoftwareTrigger" Scpi="*TRG" Description="Generate a trigger event (list mode)" />
+      <Command Name="Wait"       Alias="Wait"      Scpi="*WAI"           Description="Wait until pending operations are complete" />
+    </Commands>
+
+    <!-- Parameterized commands -->
+    <ParamCommands>
+      <ParamCommand Name="Set Voltage"   Alias="Voltage"  Scpi="VOLT {Value}"      ParamLabel="Voltage (V)"    Description="Program output voltage" />
+      <ParamCommand Name="Set Current"   Alias="Current"  Scpi="CURR {Value}"      ParamLabel="Current (A)"    Description="Program current limit" />
+      <ParamCommand Name="Set OVP Level" Alias="OvpLevel" Scpi="VOLT:PROT {Value}" ParamLabel="OVP Level (V)"  Description="Set over-voltage protection threshold" />
+      <ParamCommand Name="Set Max Voltage" Alias="MaxVoltage" Scpi="VOLT:RANG {Value}" ParamLabel="Max Voltage (V)" Description="Limit the maximum voltage that can be programmed (cannot turn the output off, unlike OVP)" />
+      <ParamCommand Name="Set Power-On State" Alias="PowerOnState" Scpi="OUTP:PON {Value}" ParamLabel="RST or RCL0" Description="RST = output off at power-up, RCL0 = output restored to its last state" />
+      <ParamCommand Name="Save State 1 to 40"   Alias="SaveState"   Scpi="*SAV {Value}" ParamLabel="Memory (1-40)" Description="Save the instrument state to a setup memory" />
+      <ParamCommand Name="Recall State 1 to 40" Alias="RecallState" Scpi="*RCL {Value}" ParamLabel="Memory (1-40)" Description="Recall the instrument state from a setup memory" />
+      <ParamCommand Name="Key Beep"      Alias="Beep"     Scpi="CONF:SOUN {Value}" ParamLabel="ON or OFF"      Description="Turn the key beep on or off" />
+    </ParamCommands>
+
+    <!-- Predefined queries -->
+    <Queries>
+      <Query Name="IDN"      Alias="Identification" Scpi="*IDN?" Description="Instrument identification" />
+      <Query Name="*TST?"    Alias="SelfTest"       Scpi="*TST?" Description="Run internal self-test (0 = pass)" />
+      <Query Name="*ESR?"    Alias="EventStatus"    Scpi="*ESR?" Description="Read Event Status Register" />
+      <Query Name="*STB?"    Alias="StatusByte"     Scpi="*STB?" Description="Read Status Byte Register" />
+      <Query Name="*OPC?"    Alias="OperationComplete" Scpi="*OPC?" Description="Return Operation Complete" />
+      <Query Name="Condition Register" Alias="QuestionableCondition" Scpi="STAT:QUES:COND?" Description="Questionable condition: bit0 OV, bit1 OT, bit2 UNR (out of regulation)" />
+      <Query Name="Operation Condition" Alias="OperationCondition" Scpi="STAT:OPER:COND?" Description="Operation condition: bit2 CV mode, bit3 CC mode, bit1 waiting for trigger" />
+      <Query Name="Output State" Alias="OutputState" Scpi="OUTP?"        Description="Query output enable state" />
+      <Query Name="Voltage Set"  Alias="Voltage"     Scpi="VOLT?"        Description="Query programmed voltage" />
+      <Query Name="Current Set"  Alias="Current"     Scpi="CURR?"        Description="Query programmed current limit" />
+      <Query Name="Meas Voltage" Alias="MeasVoltage" Scpi="MEAS:VOLT?"   Description="Measure actual output voltage" />
+      <Query Name="Meas Current" Alias="MeasCurrent" Scpi="MEAS:CURR?"   Description="Measure actual output current" />
+      <Query Name="Meas Power"   Alias="MeasPower"   Scpi="FETC:POW?"    Description="Output power from the last measurements (FETCh only)" />
+      <Query Name="OVP Level"    Alias="OvpLevel"    Scpi="VOLT:PROT?"   Description="Query OVP level" />
+      <Query Name="OVP State"    Alias="OvpState"    Scpi="VOLT:PROT:STAT?" Description="Query OVP enable state" />
+      <Query Name="Max Voltage"  Alias="MaxVoltage"  Scpi="VOLT:RANG?"   Description="Query the maximum programmable voltage limit" />
+      <Query Name="Power-On State" Alias="PowerOnState" Scpi="OUTP:PON?" Description="Query output state at power-up (RST or RCL0)" />
+      <Query Name="System Error" Alias="ErrorQuery"  Scpi="SYST:ERR?"    Description="Query system error" />
+      <Query Name="Version"      Alias="Version"     Scpi="SYST:VERS?"   Description="Query SCPI version" />
+    </Queries>
+
+  </Psu>
+
+  <Psu Model="PWS4721">
+
+    <CommunicationSettings>
+      <!-- *OPC? is documented; each command takes about 20 ms. Set to false if the USB link shows timeouts -->
+      <UseOpcSync>true</UseOpcSync>
+    </CommunicationSettings>
+
+    <CommonCommands>
+      <!-- Remote / Local -->
+      <RemoteCommand>SYST:REM</RemoteCommand>
+      <LocalCommand>SYST:LOC</LocalCommand>
+
+      <!-- Output enable / disable -->
+      <OutputOnCommand>OUTP ON</OutputOnCommand>
+      <OutputOffCommand>OUTP OFF</OutputOffCommand>
+      <OutputQuery>OUTP?</OutputQuery>
+      <OutputOn>1</OutputOn>
+      <OutputOff>0</OutputOff>
+
+      <!-- Single output: no channel selection -->
+      <ChannelSelectCommand></ChannelSelectCommand>
+      <ChannelSelectQuery></ChannelSelectQuery>
+
+      <!-- Voltage programming -->
+      <VoltageCommand>VOLT {Value}</VoltageCommand>
+      <VoltageQuery>VOLT?</VoltageQuery>
+
+      <!-- Current limit programming -->
+      <CurrentCommand>CURR {Value}</CurrentCommand>
+      <CurrentQuery>CURR?</CurrentQuery>
+
+      <!-- No voltage range selection (VOLT:RANG is the Max Voltage limit, see ParamCommands) -->
+      <VoltageRangeCommand></VoltageRangeCommand>
+      <VoltageRangeQuery></VoltageRangeQuery>
+
+      <!-- Measure actual output -->
+      <MeasVoltageQuery>MEAS:VOLT?</MeasVoltageQuery>
+      <MeasCurrentQuery>MEAS:CURR?</MeasCurrentQuery>
+
+      <!-- OVP: threshold 1 V up to about 110 percent of the rated voltage -->
+      <OvpLevelCommand>VOLT:PROT {Value}</OvpLevelCommand>
+      <OvpLevelQuery>VOLT:PROT?</OvpLevelQuery>
+      <OvpStateOnCmd>VOLT:PROT:STAT ON</OvpStateOnCmd>
+      <OvpStateOffCmd>VOLT:PROT:STAT OFF</OvpStateOffCmd>
+      <OvpStateQuery>VOLT:PROT:STAT?</OvpStateQuery>
+
+      <!-- OCP: not available -->
+      <OcpLevelCommand></OcpLevelCommand>
+      <OcpLevelQuery></OcpLevelQuery>
+      <OcpStateOnCmd></OcpStateOnCmd>
+      <OcpStateOffCmd></OcpStateOffCmd>
+      <OcpStateQuery></OcpStateQuery>
+
+      <!-- System error -->
+      <SystemErrorQuery>SYST:ERR?</SystemErrorQuery>
+
+      <!-- Tolerance for numeric validation (1%) -->
+      <ValidationTolerance>0.01</ValidationTolerance>
+    </CommonCommands>
+
+    <!-- Single output. ScpiValue is empty because no channel argument exists -->
+    <Channels>
+      <Channel Name="Output" Alias="CH1"
+               ScpiValue=""
+               VoltMin="0" VoltMax="72"
+               CurrMin="0" CurrMax="1.2"
+               Description="Single output, 0-72 V / 0-1.2 A" />
+    </Channels>
+
+    <!-- Predefined fixed commands (shown in PSU Command dropdown) -->
+    <Commands>
+      <Command Name="Output ON"  Alias="OutputOn"  Scpi="OUTP ON"        Description="Enable output" />
+      <Command Name="Output OFF" Alias="OutputOff" Scpi="OUTP OFF"       Description="Disable output" />
+      <Command Name="Clear"      Alias="ClearStatus" Scpi="*CLS"         Description="Clear status registers" />
+      <Command Name="Reset"      Alias="Reset"     Scpi="*RST"           Description="Reset to default settings (stored settings are kept)" />
+      <Command Name="OVP Clear"  Alias="OvpClear"  Scpi="OUTP:PROT:CLE"  Description="Clear OVP, over-temperature or remote-inhibit trip" />
+      <Command Name="System Local"  Alias="Local"  Scpi="SYST:LOC"       Description="Set PSU in Local mode" />
+      <Command Name="System Remote" Alias="Remote" Scpi="SYST:REM"       Description="Set PSU in remote mode" />
+      <Command Name="System Lock"   Alias="RemoteLockout" Scpi="SYST:RWL" Description="Set PSU in remote mode and lock the front panel" />
+      <Command Name="Software Trigger" Alias="SoftwareTrigger" Scpi="*TRG" Description="Generate a trigger event (list mode)" />
+      <Command Name="Wait"       Alias="Wait"      Scpi="*WAI"           Description="Wait until pending operations are complete" />
+    </Commands>
+
+    <!-- Parameterized commands -->
+    <ParamCommands>
+      <ParamCommand Name="Set Voltage"   Alias="Voltage"  Scpi="VOLT {Value}"      ParamLabel="Voltage (V)"    Description="Program output voltage" />
+      <ParamCommand Name="Set Current"   Alias="Current"  Scpi="CURR {Value}"      ParamLabel="Current (A)"    Description="Program current limit" />
+      <ParamCommand Name="Set OVP Level" Alias="OvpLevel" Scpi="VOLT:PROT {Value}" ParamLabel="OVP Level (V)"  Description="Set over-voltage protection threshold" />
+      <ParamCommand Name="Set Max Voltage" Alias="MaxVoltage" Scpi="VOLT:RANG {Value}" ParamLabel="Max Voltage (V)" Description="Limit the maximum voltage that can be programmed (cannot turn the output off, unlike OVP)" />
+      <ParamCommand Name="Set Power-On State" Alias="PowerOnState" Scpi="OUTP:PON {Value}" ParamLabel="RST or RCL0" Description="RST = output off at power-up, RCL0 = output restored to its last state" />
+      <ParamCommand Name="Save State 1 to 40"   Alias="SaveState"   Scpi="*SAV {Value}" ParamLabel="Memory (1-40)" Description="Save the instrument state to a setup memory" />
+      <ParamCommand Name="Recall State 1 to 40" Alias="RecallState" Scpi="*RCL {Value}" ParamLabel="Memory (1-40)" Description="Recall the instrument state from a setup memory" />
+      <ParamCommand Name="Key Beep"      Alias="Beep"     Scpi="CONF:SOUN {Value}" ParamLabel="ON or OFF"      Description="Turn the key beep on or off" />
+    </ParamCommands>
+
+    <!-- Predefined queries -->
+    <Queries>
+      <Query Name="IDN"      Alias="Identification" Scpi="*IDN?" Description="Instrument identification" />
+      <Query Name="*TST?"    Alias="SelfTest"       Scpi="*TST?" Description="Run internal self-test (0 = pass)" />
+      <Query Name="*ESR?"    Alias="EventStatus"    Scpi="*ESR?" Description="Read Event Status Register" />
+      <Query Name="*STB?"    Alias="StatusByte"     Scpi="*STB?" Description="Read Status Byte Register" />
+      <Query Name="*OPC?"    Alias="OperationComplete" Scpi="*OPC?" Description="Return Operation Complete" />
+      <Query Name="Condition Register" Alias="QuestionableCondition" Scpi="STAT:QUES:COND?" Description="Questionable condition: bit0 OV, bit1 OT, bit2 UNR (out of regulation)" />
+      <Query Name="Operation Condition" Alias="OperationCondition" Scpi="STAT:OPER:COND?" Description="Operation condition: bit2 CV mode, bit3 CC mode, bit1 waiting for trigger" />
+      <Query Name="Output State" Alias="OutputState" Scpi="OUTP?"        Description="Query output enable state" />
+      <Query Name="Voltage Set"  Alias="Voltage"     Scpi="VOLT?"        Description="Query programmed voltage" />
+      <Query Name="Current Set"  Alias="Current"     Scpi="CURR?"        Description="Query programmed current limit" />
+      <Query Name="Meas Voltage" Alias="MeasVoltage" Scpi="MEAS:VOLT?"   Description="Measure actual output voltage" />
+      <Query Name="Meas Current" Alias="MeasCurrent" Scpi="MEAS:CURR?"   Description="Measure actual output current" />
+      <Query Name="Meas Power"   Alias="MeasPower"   Scpi="FETC:POW?"    Description="Output power from the last measurements (FETCh only)" />
+      <Query Name="OVP Level"    Alias="OvpLevel"    Scpi="VOLT:PROT?"   Description="Query OVP level" />
+      <Query Name="OVP State"    Alias="OvpState"    Scpi="VOLT:PROT:STAT?" Description="Query OVP enable state" />
+      <Query Name="Max Voltage"  Alias="MaxVoltage"  Scpi="VOLT:RANG?"   Description="Query the maximum programmable voltage limit" />
+      <Query Name="Power-On State" Alias="PowerOnState" Scpi="OUTP:PON?" Description="Query output state at power-up (RST or RCL0)" />
+      <Query Name="System Error" Alias="ErrorQuery"  Scpi="SYST:ERR?"    Description="Query system error" />
+      <Query Name="Version"      Alias="Version"     Scpi="SYST:VERS?"   Description="Query SCPI version" />
+    </Queries>
+
+  </Psu>
+
+</PsuModels>

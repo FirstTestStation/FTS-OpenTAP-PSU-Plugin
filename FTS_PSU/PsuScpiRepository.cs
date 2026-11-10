@@ -53,6 +53,73 @@ namespace FTS_PSU
 
 
 
+        // ── Alias lookups ──────────────────────────────────────────────────────
+        // Alias = standard name stored in the TapPlan. Falls back to Name when the attribute is absent.
+        // The test steps SHOW the labels of the PSU currently assigned, but only the Alias is stored.
+        // Lookups accept an Alias first, then (for old TapPlans) the instrument Name.
+        private static string AliasOf(XElement e) =>
+            e.Attribute("Alias")?.Value ?? e.Attribute("Name")?.Value;
+
+        public static PsuChannel FindChannel(PsuDefinition def, string key)
+        {
+            if (def == null || string.IsNullOrEmpty(key)) return null;
+            return def.Channels.FirstOrDefault(c => c.Alias == key) ?? def.Channels.FirstOrDefault(c => c.Name == key);
+        }
+
+        public static PsuRange FindRange(string model, string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            var ranges = GetVoltageRanges(model).ToList();
+            return ranges.FirstOrDefault(r => string.Equals(r.Alias, key, StringComparison.OrdinalIgnoreCase))
+                ?? ranges.FirstOrDefault(r => string.Equals(r.Name, key, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // "SCPI — Description" was the stored format before aliases existed: keep old TapPlans readable.
+        private static string StripLegacy(string key) =>
+            key != null && key.Contains(" — ")
+                ? key.Split(new[] { " — " }, StringSplitOptions.None)[0].Trim()
+                : key?.Trim();
+
+        public static PsuXmlItem FindCommand(PsuDefinition def, string key)
+        {
+            key = StripLegacy(key);
+            if (def == null || string.IsNullOrEmpty(key)) return null;
+            return def.Commands.FirstOrDefault(c => c.Alias == key)
+                ?? def.Commands.FirstOrDefault(c => c.Name == key)
+                ?? def.Commands.FirstOrDefault(c => c.ScpiValue == key);
+        }
+
+        public static PsuParamCmd FindParamCommand(PsuDefinition def, string key)
+        {
+            key = StripLegacy(key);
+            if (def == null || string.IsNullOrEmpty(key)) return null;
+            return def.CommandsWithParam.FirstOrDefault(c => c.Alias == key)
+                ?? def.CommandsWithParam.FirstOrDefault(c => c.Name == key);
+        }
+
+        public static PsuXmlItem FindQuery(PsuDefinition def, string key)
+        {
+            key = StripLegacy(key);
+            if (def == null || string.IsNullOrEmpty(key)) return null;
+            return def.Queries.FirstOrDefault(q => q.Alias == key)
+                ?? def.Queries.FirstOrDefault(q => q.Name == key)
+                ?? def.Queries.FirstOrDefault(q => q.ScpiValue == key);
+        }
+
+        // Labels shown in the editor for commands / queries
+        public static string CommandLabel(PsuXmlItem c) => $"{c.ScpiValue} — {c.Description}";
+        public static string ParamCommandLabel(PsuParamCmd c) => $"{c.Name} — {c.Description}";
+        public static string QueryLabel(PsuXmlItem q) => $"{q.ScpiValue} — {q.Description}";
+
+        /// <summary>Label picked in the editor -> alias to store. Unknown text is kept as is (treated as an alias).</summary>
+        public static string ToAlias<T>(IEnumerable<T> items, Func<T, string> label, Func<T, string> alias, string value)
+            where T : class
+        {
+            if (string.IsNullOrEmpty(value)) return "";
+            var item = items?.FirstOrDefault(i => label(i) == value);
+            return item != null ? alias(item) : value;
+        }
+
         // ── XML parser ────────────────────────────────────────────────────────
 
 
@@ -130,6 +197,7 @@ namespace FTS_PSU
                 var channel = new PsuChannel
                 {
                     Name        = ch.Attribute("Name")?.Value,
+                    Alias = AliasOf(ch),
                     ScpiValue   = ch.Attribute("ScpiValue")?.Value,
                     Description = ch.Attribute("Description")?.Value ?? "",
                 };
@@ -154,6 +222,7 @@ namespace FTS_PSU
     .Select(r => new PsuRange
     {
         Name = r.Attribute("Name")?.Value,
+        Alias = AliasOf(r),
         ScpiValue = r.Attribute("ScpiValue")?.Value,
         VoltMax = double.TryParse(r.Attribute("VoltMax")?.Value,
                         System.Globalization.NumberStyles.Any,
@@ -169,6 +238,7 @@ namespace FTS_PSU
                 def.Commands.Add(new PsuXmlItem
                 {
                     Name = cmd.Attribute("Name")?.Value,
+                    Alias = AliasOf(cmd),
                     ScpiValue = cmd.Attribute("Scpi")?.Value,
                     Description = cmd.Attribute("Description")?.Value ?? ""
                 });
@@ -181,6 +251,7 @@ namespace FTS_PSU
                 def.CommandsWithParam.Add(new PsuParamCmd
                 {
                     Name = cmd.Attribute("Name")?.Value,
+                    Alias = AliasOf(cmd),
                     Scpi = cmd.Attribute("Scpi")?.Value,
                     Description = cmd.Attribute("Description")?.Value ?? "",
                     ParamLabel = cmd.Attribute("ParamLabel")?.Value ?? "Value",
@@ -195,6 +266,7 @@ namespace FTS_PSU
                 def.Queries.Add(new PsuXmlItem
                 {
                     Name = qry.Attribute("Name")?.Value,
+                    Alias = AliasOf(qry),
                     ScpiValue = qry.Attribute("Scpi")?.Value,
                     Description = qry.Attribute("Description")?.Value ?? ""
                 });

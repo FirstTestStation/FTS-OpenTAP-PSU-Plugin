@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Rigol DP821A / DP821 dual-output programmable linear DC power supply
+  CH1: 60 V / 1 A (settable 0-63 V, 0-1.05 A)      CH2: 8 V / 10 A (settable 0-8.4 V, 0-10.5 A)
+  Interface: USB (USBTMC), LAN, RS-232, GPIB (see the model options)
+  Reference: DP800 Series Programming Guide. DP821 (without A) has the same limits, only a lower resolution.
+
+  Aliases:
+    Alias = standard instrument-independent name stored in the TapPlan (same vocabulary as Keysight_E3644A.xml
+    and Tektronix_PWS4000.xml). Name / Scpi / ScpiValue = what the test step shows and what is sent to this model.
+
+  Two channels:
+    - ChannelSelectCommand (INST {Channel}) selects the current channel; the steps with a Channel property call it first.
+    - Every other command is written without channel argument: it acts on the channel currently selected
+      (the manual says an omitted channel means the current channel).
+    - Channel names are CH1 and CH2 (TapPlans store the name), ScpiValue is the string sent to the instrument.
+    - every PSU step has a Channel drop-down: the step selects the channel (INST {Channel}) before sending its commands
+    - the CH1 / CH2 entries of the Commands and Queries lists send the channel explicitly and work without the drop-down
+
+  Differences vs E3644A:
+    - OCP is available (OUTP:OCP) and the OVP commands are OUTP:OVP (not VOLT:PROT)
+    - output state answers ON / OFF (not 1 / 0)
+    - no voltage range selection (OUTP:RANG exists on the single-channel DP811 only)
+    - no questionable-condition query on multi-channel models: use OUTP:MODE? (CV, CC or UR = unregulated)
+    - *SAV / *RCL use setup memories 1 to 10
+-->
+<PsuModels>
+  <Psu Model="DP821A">
+
+    <CommunicationSettings>
+      <!-- *OPC is listed in the manual. Set to true to synchronise every command with *OPC? -->
+      <UseOpcSync>false</UseOpcSync>
+    </CommunicationSettings>
+
+    <CommonCommands>
+      <!-- Remote / Local -->
+      <RemoteCommand>SYST:REM</RemoteCommand>
+      <LocalCommand>SYST:LOC</LocalCommand>
+
+      <!-- Output enable / disable (current channel, answers ON or OFF) -->
+      <OutputOnCommand>OUTP ON</OutputOnCommand>
+      <OutputOffCommand>OUTP OFF</OutputOffCommand>
+      <OutputQuery>OUTP?</OutputQuery>
+      <OutputOn>ON</OutputOn>
+      <OutputOff>OFF</OutputOff>
+
+      <!-- Channel selection: {Channel} is the ScpiValue of the Channel (CH1 or CH2). The query answers like CH1:60V/1A -->
+      <ChannelSelectCommand>INST {Channel}</ChannelSelectCommand>
+      <ChannelSelectQuery>INST?</ChannelSelectQuery>
+
+      <!-- Voltage programming (current channel) -->
+      <VoltageCommand>VOLT {Value}</VoltageCommand>
+      <VoltageQuery>VOLT?</VoltageQuery>
+
+      <!-- Current limit programming (current channel) -->
+      <CurrentCommand>CURR {Value}</CurrentCommand>
+      <CurrentQuery>CURR?</CurrentQuery>
+
+      <!-- No voltage range selection on a multi-channel model -->
+      <VoltageRangeCommand></VoltageRangeCommand>
+      <VoltageRangeQuery></VoltageRangeQuery>
+
+      <!-- Measure actual output (current channel) -->
+      <MeasVoltageQuery>MEAS:VOLT?</MeasVoltageQuery>
+      <MeasCurrentQuery>MEAS:CURR?</MeasCurrentQuery>
+
+      <!-- OVP: CH1 1 mV to 66 V, CH2 1 mV to 8.8 V (default is the maximum, state default is OFF) -->
+      <OvpLevelCommand>OUTP:OVP:VAL {Value}</OvpLevelCommand>
+      <OvpLevelQuery>OUTP:OVP:VAL?</OvpLevelQuery>
+      <OvpStateOnCmd>OUTP:OVP ON</OvpStateOnCmd>
+      <OvpStateOffCmd>OUTP:OVP OFF</OvpStateOffCmd>
+      <OvpStateQuery>OUTP:OVP?</OvpStateQuery>
+
+      <!-- OCP: CH1 0.1 mA to 1.1 A, CH2 1 mA to 11 A (state default is OFF) -->
+      <OcpLevelCommand>OUTP:OCP:VAL {Value}</OcpLevelCommand>
+      <OcpLevelQuery>OUTP:OCP:VAL?</OcpLevelQuery>
+      <OcpStateOnCmd>OUTP:OCP ON</OcpStateOnCmd>
+      <OcpStateOffCmd>OUTP:OCP OFF</OcpStateOffCmd>
+      <OcpStateQuery>OUTP:OCP?</OcpStateQuery>
+
+      <!-- No tracking on DP821 -->
+      <TrackingCommand></TrackingCommand>
+      <TrackingQuery></TrackingQuery>
+
+      <!-- System error -->
+      <SystemErrorQuery>SYST:ERR?</SystemErrorQuery>
+
+      <!-- Tolerance for numeric validation (1%) -->
+      <ValidationTolerance>0.01</ValidationTolerance>
+    </CommonCommands>
+
+    <!-- Two outputs. Voltage/current limits are the settable ranges of the programming guide -->
+    <Channels>
+      <Channel Name="CH1" Alias="CH1" ScpiValue="CH1"
+               VoltMin="0" VoltMax="63"
+               CurrMin="0" CurrMax="1.05"
+               Description="CH1 60V/1A (settable 0-63 V, 0-1.05 A)" />
+      <Channel Name="CH2" Alias="CH2" ScpiValue="CH2"
+               VoltMin="0" VoltMax="8.4"
+               CurrMin="0" CurrMax="10.5"
+               Description="CH2 8V/10A (settable 0-8.4 V, 0-10.5 A)" />
+    </Channels>
+
+    <!-- Predefined fixed commands (shown in PSU Command dropdown). Entries without CH1/CH2 act on the current channel -->
+    <Commands>
+      <Command Name="Output ON"  Alias="OutputOn"  Scpi="OUTP ON"   Description="Enable output of the current channel" />
+      <Command Name="Output OFF" Alias="OutputOff" Scpi="OUTP OFF"  Description="Disable output of the current channel" />
+      <Command Name="Output ON CH1"  Alias="OutputOnCh1"  Scpi="OUTP CH1,ON"  Description="Enable output of CH1" />
+      <Command Name="Output OFF CH1" Alias="OutputOffCh1" Scpi="OUTP CH1,OFF" Description="Disable output of CH1" />
+      <Command Name="Output ON CH2"  Alias="OutputOnCh2"  Scpi="OUTP CH2,ON"  Description="Enable output of CH2" />
+      <Command Name="Output OFF CH2" Alias="OutputOffCh2" Scpi="OUTP CH2,OFF" Description="Disable output of CH2" />
+      <Command Name="Display ON"  Alias="DisplayOn"  Scpi="DISP ON"  Description="Turn Display ON" />
+      <Command Name="Display OFF" Alias="DisplayOff" Scpi="DISP OFF" Description="Turn Display OFF (remote mode only)" />
+      <Command Name="Clear"      Alias="ClearStatus" Scpi="*CLS"    Description="Clear status registers and error queue" />
+      <Command Name="Reset"      Alias="Reset"       Scpi="*RST"    Description="Reset to factory settings" />
+      <Command Name="OVP Clear"  Alias="OvpClear"    Scpi="OUTP:OVP:CLEAR" Description="Clear the OVP trip label of the current channel" />
+      <Command Name="OCP Clear"  Alias="OcpClear"    Scpi="OUTP:OCP:CLEAR" Description="Clear the OCP trip label of the current channel" />
+      <Command Name="System Local"  Alias="Local"    Scpi="SYST:LOC"    Description="Set PSU in Local mode" />
+      <Command Name="System Remote" Alias="Remote"   Scpi="SYST:REM"    Description="Set PSU in remote mode" />
+      <Command Name="System Lock"   Alias="RemoteLockout" Scpi="SYST:RWL ON" Description="Set PSU in remote mode and lock the front panel keys" />
+      <Command Name="Display Text Clear" Alias="DisplayTextClear" Scpi="DISP:TEXT:CLE" Description="Clear display text" />
+      <Command Name="Software Trigger" Alias="SoftwareTrigger" Scpi="*TRG" Description="Generate a trigger operation (bus trigger)" />
+      <Command Name="Wait"       Alias="Wait"        Scpi="*WAI"    Description="Wait until pending operations are complete" />
+    </Commands>
+
+    <!-- Parameterized commands -->
+    <ParamCommands>
+      <ParamCommand Name="Select Channel" Alias="SelectChannel" Scpi="INST {Value}" ParamLabel="CH1 or CH2" Description="Select the current channel" />
+      <ParamCommand Name="Set Voltage"   Alias="Voltage"  Scpi="VOLT {Value}"  ParamLabel="Voltage (V)"   Description="Program output voltage of the current channel" />
+      <ParamCommand Name="Set Current"   Alias="Current"  Scpi="CURR {Value}"  ParamLabel="Current (A)"   Description="Program current limit of the current channel" />
+      <ParamCommand Name="Apply CH1 (V, A)" Alias="ApplyCh1" Scpi="APPL CH1,{Value1},{Value2}" ParamLabel="Voltage (V)" ParamLabel2="Current (A)" Description="Select CH1 and program voltage and current" />
+      <ParamCommand Name="Apply CH2 (V, A)" Alias="ApplyCh2" Scpi="APPL CH2,{Value1},{Value2}" ParamLabel="Voltage (V)" ParamLabel2="Current (A)" Description="Select CH2 and program voltage and current" />
+      <ParamCommand Name="Set OVP Level" Alias="OvpLevel" Scpi="OUTP:OVP:VAL {Value}" ParamLabel="OVP Level (V)" Description="Set over-voltage protection value of the current channel" />
+      <ParamCommand Name="Set OCP Level" Alias="OcpLevel" Scpi="OUTP:OCP:VAL {Value}" ParamLabel="OCP Level (A)" Description="Set over-current protection value of the current channel" />
+      <ParamCommand Name="Set Display Text" Alias="DisplayText" Scpi="DISP:TEXT {Value}" ParamLabel="Quoted string" Description="Send Text on display" />
+      <ParamCommand Name="Save State 1 to 10"   Alias="SaveState"   Scpi="*SAV {Value}" ParamLabel="Memory (1-10)" Description="Save the instrument state to a storage location" />
+      <ParamCommand Name="Recall State 1 to 10" Alias="RecallState" Scpi="*RCL {Value}" ParamLabel="Memory (1-10)" Description="Recall the instrument state from a storage location" />
+    </ParamCommands>
+
+    <!-- Predefined queries. Entries without CH1/CH2 answer for the current channel -->
+    <Queries>
+      <Query Name="IDN"       Alias="Identification"    Scpi="*IDN?" Description="Instrument identification" />
+      <Query Name="*TST?"     Alias="SelfTest"          Scpi="*TST?" Description="Run internal self-test (0 = pass)" />
+      <Query Name="*ESR?"     Alias="EventStatus"       Scpi="*ESR?" Description="Read Event Status Register" />
+      <Query Name="*STB?"     Alias="StatusByte"        Scpi="*STB?" Description="Read Status Byte Register" />
+      <Query Name="*OPC?"     Alias="OperationComplete" Scpi="*OPC?" Description="Return Operation Complete" />
+      <Query Name="Selected Channel" Alias="SelectedChannel" Scpi="INST?" Description="Query the current channel (for example CH1:60V/1A)" />
+      <Query Name="Output State" Alias="OutputState" Scpi="OUTP?"       Description="Query output enable state (ON or OFF)" />
+      <Query Name="Output Mode"  Alias="OutputMode"  Scpi="OUTP:MODE?"  Description="Output mode: CV, CC or UR (unregulated)" />
+      <Query Name="Voltage Set"  Alias="Voltage"     Scpi="VOLT?"       Description="Query programmed voltage" />
+      <Query Name="Current Set"  Alias="Current"     Scpi="CURR?"       Description="Query programmed current limit" />
+      <Query Name="Meas Voltage" Alias="MeasVoltage" Scpi="MEAS:VOLT?"  Description="Measure actual output voltage" />
+      <Query Name="Meas Current" Alias="MeasCurrent" Scpi="MEAS:CURR?"  Description="Measure actual output current" />
+      <Query Name="Meas Power"   Alias="MeasPower"   Scpi="MEAS:POW?"   Description="Measure actual output power" />
+      <Query Name="Meas Voltage CH1" Alias="MeasVoltageCh1" Scpi="MEAS:VOLT? CH1" Description="Measure actual output voltage of CH1" />
+      <Query Name="Meas Current CH1" Alias="MeasCurrentCh1" Scpi="MEAS:CURR? CH1" Description="Measure actual output current of CH1" />
+      <Query Name="Meas Voltage CH2" Alias="MeasVoltageCh2" Scpi="MEAS:VOLT? CH2" Description="Measure actual output voltage of CH2" />
+      <Query Name="Meas Current CH2" Alias="MeasCurrentCh2" Scpi="MEAS:CURR? CH2" Description="Measure actual output current of CH2" />
+      <Query Name="OVP Level"    Alias="OvpLevel"    Scpi="OUTP:OVP:VAL?"   Description="Query OVP value" />
+      <Query Name="OVP State"    Alias="OvpState"    Scpi="OUTP:OVP?"       Description="Query OVP enable state" />
+      <Query Name="OVP Trip"     Alias="OvpTrip"     Scpi="OUTP:OVP:QUES?"  Description="Query whether OVP occurred (YES or NO)" />
+      <Query Name="OCP Level"    Alias="OcpLevel"    Scpi="OUTP:OCP:VAL?"   Description="Query OCP value" />
+      <Query Name="OCP State"    Alias="OcpState"    Scpi="OUTP:OCP?"       Description="Query OCP enable state" />
+      <Query Name="OCP Trip"     Alias="OcpTrip"     Scpi="OUTP:OCP:QUES?"  Description="Query whether OCP occurred (YES or NO)" />
+      <Query Name="System Error" Alias="ErrorQuery"  Scpi="SYST:ERR?"       Description="Query system error" />
+      <Query Name="Version"      Alias="Version"     Scpi="SYST:VERS?"      Description="Query SCPI version" />
+      <Query Name="Display State" Alias="DisplayState" Scpi="DISP?"         Description="Query screen display state (ON or OFF)" />
+      <Query Name="Display Text" Alias="DisplayText" Scpi="DISP:TEXT?"      Description="Query display text" />
+    </Queries>
+
+  </Psu>
+
+  <Psu Model="DP821">
+
+    <CommunicationSettings>
+      <!-- *OPC is listed in the manual. Set to true to synchronise every command with *OPC? -->
+      <UseOpcSync>false</UseOpcSync>
+    </CommunicationSettings>
+
+    <CommonCommands>
+      <!-- Remote / Local -->
+      <RemoteCommand>SYST:REM</RemoteCommand>
+      <LocalCommand>SYST:LOC</LocalCommand>
+
+      <!-- Output enable / disable (current channel, answers ON or OFF) -->
+      <OutputOnCommand>OUTP ON</OutputOnCommand>
+      <OutputOffCommand>OUTP OFF</OutputOffCommand>
+      <OutputQuery>OUTP?</OutputQuery>
+      <OutputOn>ON</OutputOn>
+      <OutputOff>OFF</OutputOff>
+
+      <!-- Channel selection: {Channel} is the ScpiValue of the Channel (CH1 or CH2). The query answers like CH1:60V/1A -->
+      <ChannelSelectCommand>INST {Channel}</ChannelSelectCommand>
+      <ChannelSelectQuery>INST?</ChannelSelectQuery>
+
+      <!-- Voltage programming (current channel) -->
+      <VoltageCommand>VOLT {Value}</VoltageCommand>
+      <VoltageQuery>VOLT?</VoltageQuery>
+
+      <!-- Current limit programming (current channel) -->
+      <CurrentCommand>CURR {Value}</CurrentCommand>
+      <CurrentQuery>CURR?</CurrentQuery>
+
+      <!-- No voltage range selection on a multi-channel model -->
+      <VoltageRangeCommand></VoltageRangeCommand>
+      <VoltageRangeQuery></VoltageRangeQuery>
+
+      <!-- Measure actual output (current channel) -->
+      <MeasVoltageQuery>MEAS:VOLT?</MeasVoltageQuery>
+      <MeasCurrentQuery>MEAS:CURR?</MeasCurrentQuery>
+
+      <!-- OVP: CH1 1 mV to 66 V, CH2 1 mV to 8.8 V (default is the maximum, state default is OFF) -->
+      <OvpLevelCommand>OUTP:OVP:VAL {Value}</OvpLevelCommand>
+      <OvpLevelQuery>OUTP:OVP:VAL?</OvpLevelQuery>
+      <OvpStateOnCmd>OUTP:OVP ON</OvpStateOnCmd>
+      <OvpStateOffCmd>OUTP:OVP OFF</OvpStateOffCmd>
+      <OvpStateQuery>OUTP:OVP?</OvpStateQuery>
+
+      <!-- OCP: CH1 0.1 mA to 1.1 A, CH2 1 mA to 11 A (state default is OFF) -->
+      <OcpLevelCommand>OUTP:OCP:VAL {Value}</OcpLevelCommand>
+      <OcpLevelQuery>OUTP:OCP:VAL?</OcpLevelQuery>
+      <OcpStateOnCmd>OUTP:OCP ON</OcpStateOnCmd>
+      <OcpStateOffCmd>OUTP:OCP OFF</OcpStateOffCmd>
+      <OcpStateQuery>OUTP:OCP?</OcpStateQuery>
+
+      <!-- No tracking on DP821 -->
+      <TrackingCommand></TrackingCommand>
+      <TrackingQuery></TrackingQuery>
+
+      <!-- System error -->
+      <SystemErrorQuery>SYST:ERR?</SystemErrorQuery>
+
+      <!-- Tolerance for numeric validation (1%) -->
+      <ValidationTolerance>0.01</ValidationTolerance>
+    </CommonCommands>
+
+    <!-- Two outputs. Voltage/current limits are the settable ranges of the programming guide -->
+    <Channels>
+      <Channel Name="CH1" Alias="CH1" ScpiValue="CH1"
+               VoltMin="0" VoltMax="63"
+               CurrMin="0" CurrMax="1.05"
+               Description="CH1 60V/1A (settable 0-63 V, 0-1.05 A)" />
+      <Channel Name="CH2" Alias="CH2" ScpiValue="CH2"
+               VoltMin="0" VoltMax="8.4"
+               CurrMin="0" CurrMax="10.5"
+               Description="CH2 8V/10A (settable 0-8.4 V, 0-10.5 A)" />
+    </Channels>
+
+    <!-- Predefined fixed commands (shown in PSU Command dropdown). Entries without CH1/CH2 act on the current channel -->
+    <Commands>
+      <Command Name="Output ON"  Alias="OutputOn"  Scpi="OUTP ON"   Description="Enable output of the current channel" />
+      <Command Name="Output OFF" Alias="OutputOff" Scpi="OUTP OFF"  Description="Disable output of the current channel" />
+      <Command Name="Output ON CH1"  Alias="OutputOnCh1"  Scpi="OUTP CH1,ON"  Description="Enable output of CH1" />
+      <Command Name="Output OFF CH1" Alias="OutputOffCh1" Scpi="OUTP CH1,OFF" Description="Disable output of CH1" />
+      <Command Name="Output ON CH2"  Alias="OutputOnCh2"  Scpi="OUTP CH2,ON"  Description="Enable output of CH2" />
+      <Command Name="Output OFF CH2" Alias="OutputOffCh2" Scpi="OUTP CH2,OFF" Description="Disable output of CH2" />
+      <Command Name="Display ON"  Alias="DisplayOn"  Scpi="DISP ON"  Description="Turn Display ON" />
+      <Command Name="Display OFF" Alias="DisplayOff" Scpi="DISP OFF" Description="Turn Display OFF (remote mode only)" />
+      <Command Name="Clear"      Alias="ClearStatus" Scpi="*CLS"    Description="Clear status registers and error queue" />
+      <Command Name="Reset"      Alias="Reset"       Scpi="*RST"    Description="Reset to factory settings" />
+      <Command Name="OVP Clear"  Alias="OvpClear"    Scpi="OUTP:OVP:CLEAR" Description="Clear the OVP trip label of the current channel" />
+      <Command Name="OCP Clear"  Alias="OcpClear"    Scpi="OUTP:OCP:CLEAR" Description="Clear the OCP trip label of the current channel" />
+      <Command Name="System Local"  Alias="Local"    Scpi="SYST:LOC"    Description="Set PSU in Local mode" />
+      <Command Name="System Remote" Alias="Remote"   Scpi="SYST:REM"    Description="Set PSU in remote mode" />
+      <Command Name="System Lock"   Alias="RemoteLockout" Scpi="SYST:RWL ON" Description="Set PSU in remote mode and lock the front panel keys" />
+      <Command Name="Display Text Clear" Alias="DisplayTextClear" Scpi="DISP:TEXT:CLE" Description="Clear display text" />
+      <Command Name="Software Trigger" Alias="SoftwareTrigger" Scpi="*TRG" Description="Generate a trigger operation (bus trigger)" />
+      <Command Name="Wait"       Alias="Wait"        Scpi="*WAI"    Description="Wait until pending operations are complete" />
+    </Commands>
+
+    <!-- Parameterized commands -->
+    <ParamCommands>
+      <ParamCommand Name="Select Channel" Alias="SelectChannel" Scpi="INST {Value}" ParamLabel="CH1 or CH2" Description="Select the current channel" />
+      <ParamCommand Name="Set Voltage"   Alias="Voltage"  Scpi="VOLT {Value}"  ParamLabel="Voltage (V)"   Description="Program output voltage of the current channel" />
+      <ParamCommand Name="Set Current"   Alias="Current"  Scpi="CURR {Value}"  ParamLabel="Current (A)"   Description="Program current limit of the current channel" />
+      <ParamCommand Name="Apply CH1 (V, A)" Alias="ApplyCh1" Scpi="APPL CH1,{Value1},{Value2}" ParamLabel="Voltage (V)" ParamLabel2="Current (A)" Description="Select CH1 and program voltage and current" />
+      <ParamCommand Name="Apply CH2 (V, A)" Alias="ApplyCh2" Scpi="APPL CH2,{Value1},{Value2}" ParamLabel="Voltage (V)" ParamLabel2="Current (A)" Description="Select CH2 and program voltage and current" />
+      <ParamCommand Name="Set OVP Level" Alias="OvpLevel" Scpi="OUTP:OVP:VAL {Value}" ParamLabel="OVP Level (V)" Description="Set over-voltage protection value of the current channel" />
+      <ParamCommand Name="Set OCP Level" Alias="OcpLevel" Scpi="OUTP:OCP:VAL {Value}" ParamLabel="OCP Level (A)" Description="Set over-current protection value of the current channel" />
+      <ParamCommand Name="Set Display Text" Alias="DisplayText" Scpi="DISP:TEXT {Value}" ParamLabel="Quoted string" Description="Send Text on display" />
+      <ParamCommand Name="Save State 1 to 10"   Alias="SaveState"   Scpi="*SAV {Value}" ParamLabel="Memory (1-10)" Description="Save the instrument state to a storage location" />
+      <ParamCommand Name="Recall State 1 to 10" Alias="RecallState" Scpi="*RCL {Value}" ParamLabel="Memory (1-10)" Description="Recall the instrument state from a storage location" />
+    </ParamCommands>
+
+    <!-- Predefined queries. Entries without CH1/CH2 answer for the current channel -->
+    <Queries>
+      <Query Name="IDN"       Alias="Identification"    Scpi="*IDN?" Description="Instrument identification" />
+      <Query Name="*TST?"     Alias="SelfTest"          Scpi="*TST?" Description="Run internal self-test (0 = pass)" />
+      <Query Name="*ESR?"     Alias="EventStatus"       Scpi="*ESR?" Description="Read Event Status Register" />
+      <Query Name="*STB?"     Alias="StatusByte"        Scpi="*STB?" Description="Read Status Byte Register" />
+      <Query Name="*OPC?"     Alias="OperationComplete" Scpi="*OPC?" Description="Return Operation Complete" />
+      <Query Name="Selected Channel" Alias="SelectedChannel" Scpi="INST?" Description="Query the current channel (for example CH1:60V/1A)" />
+      <Query Name="Output State" Alias="OutputState" Scpi="OUTP?"       Description="Query output enable state (ON or OFF)" />
+      <Query Name="Output Mode"  Alias="OutputMode"  Scpi="OUTP:MODE?"  Description="Output mode: CV, CC or UR (unregulated)" />
+      <Query Name="Voltage Set"  Alias="Voltage"     Scpi="VOLT?"       Description="Query programmed voltage" />
+      <Query Name="Current Set"  Alias="Current"     Scpi="CURR?"       Description="Query programmed current limit" />
+      <Query Name="Meas Voltage" Alias="MeasVoltage" Scpi="MEAS:VOLT?"  Description="Measure actual output voltage" />
+      <Query Name="Meas Current" Alias="MeasCurrent" Scpi="MEAS:CURR?"  Description="Measure actual output current" />
+      <Query Name="Meas Power"   Alias="MeasPower"   Scpi="MEAS:POW?"   Description="Measure actual output power" />
+      <Query Name="Meas Voltage CH1" Alias="MeasVoltageCh1" Scpi="MEAS:VOLT? CH1" Description="Measure actual output voltage of CH1" />
+      <Query Name="Meas Current CH1" Alias="MeasCurrentCh1" Scpi="MEAS:CURR? CH1" Description="Measure actual output current of CH1" />
+      <Query Name="Meas Voltage CH2" Alias="MeasVoltageCh2" Scpi="MEAS:VOLT? CH2" Description="Measure actual output voltage of CH2" />
+      <Query Name="Meas Current CH2" Alias="MeasCurrentCh2" Scpi="MEAS:CURR? CH2" Description="Measure actual output current of CH2" />
+      <Query Name="OVP Level"    Alias="OvpLevel"    Scpi="OUTP:OVP:VAL?"   Description="Query OVP value" />
+      <Query Name="OVP State"    Alias="OvpState"    Scpi="OUTP:OVP?"       Description="Query OVP enable state" />
+      <Query Name="OVP Trip"     Alias="OvpTrip"     Scpi="OUTP:OVP:QUES?"  Description="Query whether OVP occurred (YES or NO)" />
+      <Query Name="OCP Level"    Alias="OcpLevel"    Scpi="OUTP:OCP:VAL?"   Description="Query OCP value" />
+      <Query Name="OCP State"    Alias="OcpState"    Scpi="OUTP:OCP?"       Description="Query OCP enable state" />
+      <Query Name="OCP Trip"     Alias="OcpTrip"     Scpi="OUTP:OCP:QUES?"  Description="Query whether OCP occurred (YES or NO)" />
+      <Query Name="System Error" Alias="ErrorQuery"  Scpi="SYST:ERR?"       Description="Query system error" />
+      <Query Name="Version"      Alias="Version"     Scpi="SYST:VERS?"      Description="Query SCPI version" />
+      <Query Name="Display State" Alias="DisplayState" Scpi="DISP?"         Description="Query screen display state (ON or OFF)" />
+      <Query Name="Display Text" Alias="DisplayText" Scpi="DISP:TEXT?"      Description="Query display text" />
+    </Queries>
+
+  </Psu>
+
+</PsuModels>

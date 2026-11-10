@@ -1,129 +1,147 @@
-# FTS_PSU
+# FTS_PSU OpenTAP Plugin 800-1115-xxx
 
-An [OpenTAP](https://www.opentap.io/) plugin providing test steps and instrument definitions for SCPI Power Supply Units. Designed for automated power delivery, voltage/current configuration, and production test plans. The open-source code has been built for versatility — it is not tied to any specific PSU model. Instead, a lightweight XML file, one per instrument model, defines all SCPI commands accepted by that power supply. Adding a brand-new instrument requires no C# code changes and no edits to any repository: drop in a new XML file and the plugin adapts automatically. This makes FTS_PSU equally at home driving a bench-top lab supply during development or a rack-mounted production PSU on a manufacturing floor.
+An [OpenTAP](https://www.opentap.io/) plugin providing test steps and instrument definitions for SCPI Power Supply Units. Designed for automated power delivery, voltage/current configuration, and production test plans.
+
+The plugin is not tied to any specific PSU model: a lightweight XML file, one per instrument model, defines all the SCPI commands accepted by that power supply. Adding a new instrument requires no C# code changes and no repository edits.
 
 ---
 
 ## Supported Instruments
 
-| Model | Interface | Voltage Ranges |
-|---|---|---|
-| Keysight / Agilent E3644A | GPIB / RS-232 | P8V, P20V |
+| Model | Interface | Voltage Ranges | Validated |
+|---|---|---|---|
+| Keysight / Agilent E3644A | GPIB / RS-232 | P8V, P20V | yes |
 
-Adding support for a new model requires only a new XML file in `PsuModels/` — no C# code changes, no repository edits.
+Adding support for a new model requires only a new XML definition file in `PsuModels/` — no C# code changes, no repository edits.
 
 ---
 
 ## Test Steps
 
+The plugin exposes six test steps in the **FTS_PSU** group within the OpenTAP Editor. A typical sequence starts with **PSU Set Output** to select the range, voltage and current limit, followed by **PSU Output Control** to enable the output, and **PSU Measure** to read back and validate the result.
+
 | Step Name | Description |
 |-----------|-------------|
-| **PSU Command** | Sends a SCPI command to the PSU. Supports predefined commands, custom commands, and parameterized commands with one or two value placeholders. An optional query-back validation can verify the instrument accepted the command. |
-| **PSU Measure** | Reads back voltage or current from the instrument and validates the value against Low and High limits. Result is published and verdict set accordingly. |
-| **PSU Output Control** | Enables or disables the PSU output. Optionally queries the instrument to verify the output state. |
-| **PSU Protection** | Configures Over-Voltage Protection (OVP) and Over-Current Protection (OCP) — state and level can be set independently. |
-| **PSU Query** | Sends a SCPI query to the PSU and returns the raw response. Optionally validates that the response matches an expected value and sets the step verdict. |
 | **PSU Set Output** | Switches the voltage range, sets the output voltage, and sets the current limit. Each of the three operations can be independently enabled or disabled. |
+| **PSU Output Control** | Enables or disables the PSU output. Optionally queries the instrument to verify the output state. |
+| **PSU Measure** | Reads back voltage or current from the instrument and validates the value against Low and High limits. Result is published and verdict set accordingly. |
+| **PSU Protection** | Configures Over-Voltage Protection (OVP) and Over-Current Protection (OCP) — state and level can be set independently. |
+| **PSU Command** | Sends a SCPI command to the PSU. Supports predefined commands, custom commands, and parameterized commands with one or two value placeholders. An optional query-back validation can verify the instrument accepted the command. |
+| **PSU Query** | Sends a SCPI query to the PSU and returns the raw response. Optionally validates that the response matches an expected value and sets the step verdict. |
+
+### `PSU Command` — Input Modes
+
+| Mode | How to use |
+|---|---|
+| **Predefined** | Select from dropdown — list populated from the XML definition |
+| **Custom** | Type any SCPI string directly into the command field |
+| **Parameterized** | Select a parameterized command — value fields appear for `{Value}` / `{Value1}` / `{Value2}` placeholders |
 
 ---
 
-## Validation Test Plan
+## Installation
 
-`E3644A_PSU_Validation.TapPlan` is included in the package. It exercises all plugin test steps against an E3644A and serves as both a post-install functional check and a practical usage reference. `Psu.TapSetting` is required to define the hardware used with the test plan.
+To install the `FTS_PSU` plugin, two methods are available: download the TapPackage from the **Releases** section of this repository, or, if modifications are required, clone the repository and build it.
 
-```
-1 - Instrument Identity
-    1.1 - IDN Query                         *IDN? — verify response contains "E3644A"
-    1.2 - RST Reset                         *RST — factory reset
-    1.3 - CLS Clear Status                  *CLS — clear status registers
-    1.4 - SYST ERR After Reset              SYST:ERR? — expect +0
+### Method 1: Download from Releases
 
-2 - Output Control
-    2.1 - Output OFF Baseline               Disable output, verify state
-    2.2 - Output ON Verify                  Enable output, verify state
-    2.3 - Output OFF Before Programming     Disable output before setting voltage
+1. **Download the Package**:
+    - Go to the [Releases](https://github.com/FirstTestStation/FTS-OpenTAP-PSU-Plugin/releases) section of the repository.
+    - Download the latest `FTS_PSU.<version>.TapPackage` file from the **Assets** list.
 
-3 - P8V Range Tests
-    3.1 - Set P8V / 5.0V / 4.0A            Range switch + voltage + current
-    3.2 - Output ON                         Enable output, verify state
-    3.3 - Settle 500ms
-    3.4 - Measure Voltage 5.0V ±1%         Limits: 4.95 V – 5.05 V
-    3.5 - Measure Current No-Load           Limits: 0 A – 0.5 A
-    3.6 - Output OFF
+2. **Install the Package using the OpenTAP Package Manager**:
+    - Launch the OpenTAP Package Manager.
+    - Click on the **`+`** button to open the file explorer, navigate to the downloaded file, and select the **TapPackage** to install.
+    - Once the installation is complete, close the Package Manager.
 
-4 - OVP Tests P8V
-    4.1 - OVP Enable Level 7.0V            Enable OVP, set level to 7.0 V
-    4.2 - OVP State ON Verify               VOLT:PROT:STAT? — expect 1
-    4.3 - OVP Not Tripped                   VOLT:PROT:TRIP? — expect 0
-    4.4 - OVP Disable                       Disable OVP
-    4.5 - OVP Clear Latch                   VOLT:PROT:CLE
+### Method 2: Clone and Build
 
-5 - P20V Range Tests
-    5.1 - Set P20V / 15.0V / 2.0A          Range switch + voltage + current
-    5.2 - OVP Enable Level 18.0V           Enable OVP, set level to 18.0 V
-    5.3 - Output ON                         Enable output, verify state
-    5.4 - Settle 500ms
-    5.5 - Measure Voltage 15.0V ±1%        Limits: 14.85 V – 15.15 V
-    5.6 - Measure Current No-Load           Limits: 0 A – 0.5 A
-    5.7 - Output OFF
+1. **Clone the Repository**:
+    ```sh
+    git clone https://github.com/FirstTestStation/FTS-OpenTAP-PSU-Plugin.git
+    ```
 
-6 - Display Commands
-    6.1 - Display ON                        DISP:STAT ON
-    6.2 - Set Display Text Validate         DISP:TEXT "PSU TEST" — query-back verify
-    6.3 - Display Text Clear                DISP:TEXT:CLE
-    6.4 - Display OFF                       DISP:STAT OFF
-    6.5 - Display ON Restore                DISP:STAT ON
+2. **Build and Pack** the project in Visual Studio (see the *Build* section).
 
-7 - Status Registers and Self-Test
-    7.1 - Condition Register Log            STAT:QUES:COND? — get CC or CV mode of Psu
-    7.2 - ESR Expect 0                      *ESR? — expect 0
-    7.3 - STB Log                           *STB? — log only
-    7.4 - OPC Expect 1                      *OPC? — expect 1
-    7.5 - Self-Test Expect 0                *TST? — expect 0
-    7.6 - SYST ERR Final Check              SYST:ERR? — expect +0
-
-8 - OVP Trip Verification
-    8.1 - Set 5.0V (P8V range)             PsuSetOutput — 5.0 V / 1.0 A
-    8.2 - Set OVP 3.0V                     OVP level below Vset to force trip
-    8.3 - Output ON (expect OVP trip)       Enable output, no state verify
-    8.4 - Settle 300ms
-    8.5 - Verify OVP Tripped               VOLT:PROT:TRIP? — expect 1
-    8.6 - Set OVP 7.0V                     Raise OVP above Vset to remove overvoltage
-    8.7 - OVP Clear Latch                   VOLT:PROT:CLE
-    8.8 - Verify Latch Cleared             VOLT:PROT:TRIP? — expect 0
-    8.9 - Restore OVP 7.0V Safe Level
-
-9 - Cleanup
-    9.1 - Check Error                       SYST:ERR? — expect No error
-    9.2 - Reset Safe State                  *RST
-```
+3. **Install the Package using the OpenTAP Package Manager**:
+    - Launch the OpenTAP Package Manager.
+    - Click on the **`+`** button to open the file explorer, navigate to the cloned directory (`bin/release/*.TapPackage`), and select the **TapPackage** to install.
+    - Once the installation is complete, close the Package Manager.
 
 ---
 
-## Project Structure
+## Validation
 
-```
-FTS_PSU/
-├── FTS_PSU.csproj
-├── FTS_PSU.sln
-├── package.xml
-├── BasePsuTestStep.cs       — Abstract base class for all PSU test steps
-├── GenericPsu.cs            — Instrument driver (ScpiInstrument)
-├── ScpiHelper.cs            — SCPI communication utilities
-├── PsuDataModels.cs         — Data model classes (PsuDefinition, PsuChannel, PsuVoltageRange, etc.)
-├── PsuScpiRepository.cs     — Loads and exposes XML model definitions at runtime
-├── PsuSetOutput.cs          — Select range, set voltage, set current limit
-├── PsuOutputControl.cs      — Enable / disable output with optional verification
-├── PsuMeasure.cs            — Read back voltage or current with limit check
-├── PsuProtection.cs         — Configure OVP and OCP protection settings
-├── PsuCommand.cs            — Send any SCPI command (predefined, custom, or parameterized)
-├── PsuQuery.cs              — Send any SCPI query with optional response validation
-├── PsuModels/
-│   └── Keysight_E3644A.xml  — E3644A instrument definition
-└── Validation/
-    └── E3644A_PSU_Validation.TapPlan
-    └── PSU.TapSettings
-```
+The OpenTAP plugin test steps have been verified by running a validation TapPlan. No other instrument was required to perform the validation.
+
+The validation TapPlan exercises all plugin test steps against an E3644A and serves as both a post-install functional check and a practical usage reference. It must not be considered a selftest of the instrument.
+
+The package ships the validation plan and the bench settings it needs. They are installed under `Packages/FTS_PSU/Validation/`.
+
+| File | Purpose |
+|---|---|
+| `E3644A_PSU_Validation.TapPlan` | Validation plan for the Keysight E3644A |
+| `PSU.TapSettings` | Bench settings: the PSU instrument entry that the plan references |
+
+> **Note:** A physical or simulated PSU needs to be present to run the validation plan. With a simulated instrument, a **PASS** on each test step is not guaranteed.
+
+### Preparation
+
+Before running the validation plan, the instrument must be defined in **Keysight Connection Expert**:
+
+1. Connect the PSU to the computer (GPIB or RS-232).
+2. Open **Keysight Connection Expert** and check that the instrument is detected under *Devices and Interfaces*, with its communication settings matching the instrument configuration.
+3. Define the alias **`Psu`** for the instrument address. This is the address name already selected in the imported `PSU.TapSettings`, so the plan works without any change in the instrument settings. In Keysight Connection Expert, the alias is set in the instrument properties as the VISA alias.
+4. Test the communication with **Interactive IO**: send the `*IDN?` query and check that the instrument returns its identification string (it must contain `E3644A`, as checked by step 1.1 of the plan).
+
+> **Note:** Connection Expert is used here as an example. Any other tool that can define the resource and test the communication can be used instead, such as NI-MAX or a Python script (for example with PyVISA).
+
+If the instrument is not defined, or if its name differs from the one in the bench settings, the plugin cannot open the connection and the validation plan will fail on the first step. To use another name, select it in the instrument settings after the import (see below).
+
+> **Warning:** The plan switches the output on at several voltages. Disconnect any load or device under test from the PSU output before running it.
+
+### Using them
+
+1. Import `PSU.TapSettings` from the Bench Settings window (*Settings → Bench*, **Import**), or recreate the instrument there.
+2. In the instrument settings, check that the address matches the resource defined in Automation Explorer, or select the model (`E3644A`) and the resource of your own instrument.
+3. Load the validation plan in the OpenTAP Editor: select **File → Open** (or `Ctrl+O`), go to the `Packages/FTS_PSU/Validation/` folder of the OpenTAP installation, and open `E3644A_PSU_Validation.TapPlan`.
+4. Check that each step shows the PSU instrument without a warning icon. If a step shows a warning, the instrument was not found in the bench settings (see step 1).
+5. Click **Run** to start the plan and check that every step ends with a **PASS** verdict.
+
+---
+
+## XML Instrument Definition
+
+Each instrument is described by one XML file in the `PsuModels/` folder. The driver loads it at runtime, so the instrument behaviour is **configurable without touching the C# code**: edit the XML, rebuild the package, and the change is available in the test steps.
+
+An XML file can define:
+
+- **Model:** the exact model name used to look up the command definitions.
+- **Common commands:** the SCPI commands and queries shared by all channels (output state, voltage, current, protection, remote/local, and so on).
+- **Channels:** the output channels of the power supply.
+- **Voltage ranges:** the ranges offered in `PSU Set Output`, each with its SCPI command and its voltage and current limits.
+- **Commands and queries:** any SCPI command or query of the instrument can be added to the XML. They then appear in the predefined lists of `PSU Command` and `PSU Query`, so new SCPI commands can be exposed without writing code.
+
+Parameterized commands use the placeholders `{Value}`, `{Value1}` and `{Value2}` in their SCPI string. In `PSU Command`, one input field appears per placeholder.
+
+---
+
+## Build
+
+### Prerequisites
+- Visual Studio 2022 or later with the .NET 9 SDK (`net9.0-windows`)
+- OpenTAP 9.x (restored automatically through the `OpenTAP` NuGet package)
+
+To set up the development environment, you can follow the [OpenTAP SDK YouTube tutorial](https://www.youtube.com/watch?v=BXTiCLEXcwI&list=PLdeXOCgDt7jhuDA_tVp3joJG0cV3Lzvo2&index=1).
+
+### Build and Pack (Visual Studio)
+
+1. Clone the plugin repository and load the `.csproj` file in Visual Studio.
+2. Set the package version in `package.xml` (`Version` attribute of the `<Package>` element); it is also applied to the DLL.
+3. Set the configuration to **Release** (the package is only created in Release).
+4. In Solution Explorer, right-click the project and select **Pack**.
+
+This builds the plugin and produces `FTS_PSU.<version>.TapPackage` containing the DLL, the XML definition files (`PsuModels/`) and the validation files (`Validation/`: TapPlan and `PSU.TapSettings`).
 
 ---
 
@@ -131,21 +149,16 @@ FTS_PSU/
 
 1. Create a new XML file in `PsuModels/`.
 2. Define `CommonCommands`, `Channels`, and `VoltageRanges` for the new model.
-3. Add the file to `package.xml` under `<Files>`.
+3. Add the file to `package.xml` under `<Files>` if it is not already covered by a wildcard.
+4. Optionally add a validation plan in `Validation/`.
 
 No C# code changes required.
 
 ---
 
-## Plugin Modification
-
-- If modifications are required, follow the instructions from the [OpenTAP SDK YouTube tutorial](https://www.youtube.com/watch?v=BXTiCLEXcwI&list=PLdeXOCgDt7jhuDA_tVp3joJG0cV3Lzvo2&index=1) to set up the necessary environment.
-- Clone the plugin repository.
-- Load the `.csproj` file from the GitHub repository.
-
 ## License
 
-This project is licensed under the [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/).
+MIT License — see [`LICENSE`](LICENSE) for details.
 
 ## Support
 

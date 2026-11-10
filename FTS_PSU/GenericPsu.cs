@@ -116,6 +116,10 @@ namespace FTS_PSU
 
         #region Execution helpers
 
+        /// <summary>Replaces {Channel} by the SCPI value of the channel. Templates without {Channel}, or a null channel, are returned unchanged.</summary>
+        public static string ApplyChannel(string template, string channelScpi) =>
+            string.IsNullOrEmpty(template) || channelScpi == null ? template : template.Replace("{Channel}", channelScpi);
+
         /// <summary>
         /// Selects a channel on multi-output models. No-op if ChannelSelectCommand is not defined.
         /// </summary>
@@ -135,8 +139,11 @@ namespace FTS_PSU
         /// Sends a command then queries back to validate the instrument accepted it.
         /// Uses tolerance from XML for numeric comparisons.
         /// </summary>
-        public bool ScpiCommandValidated(string setCommand, string validateQuery, string expectedValue)
+        public bool ScpiCommandValidated(string setCommand, string validateQuery, string expectedValue, string channel = null)
         {
+            setCommand    = ApplyChannel(setCommand, channel);
+            validateQuery = ApplyChannel(validateQuery, channel);
+
             if (string.IsNullOrEmpty(setCommand)) return true;
 
             ExecuteCommand(setCommand, expectQuery: false);
@@ -159,8 +166,9 @@ namespace FTS_PSU
             return match;
         }
 
-        public string ExecuteCommand(string command, bool expectQuery = false)
+        public string ExecuteCommand(string command, bool expectQuery = false, string channel = null)
         {
+            command = ApplyChannel(command, channel);
             string response = null;
 
             if (expectQuery)

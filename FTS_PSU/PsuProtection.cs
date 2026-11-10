@@ -6,20 +6,23 @@ namespace FTS_PSU
 {
     [Display("PSU Protection", Groups: new[] { "FTS_PSU" },
         Description: "Configures Over-Voltage (OVP) and Over-Current (OCP) protection. " +
-                     "Parameters are context-aware — only shown if defined in the instrument XML.")]
+                     "Parameters are context-aware — only shown if defined in the instrument XML. " +
+                     "For multi-output models select the channel.")]
     public class PsuProtection : BasePsuTestStep
     {
         #region PSU + cache
         private GenericPsu _psu;
 
         [Display("PSU", Group: "Hardware", Order: 1)]
-        public GenericPsu Psu
+        public override GenericPsu Psu
         {
             get => _psu;
             set
             {
                 _psu = value;
                 _cc  = null;
+                OnPropertyChanged(nameof(AvailableChannels));
+                OnPropertyChanged(nameof(IsMultiChannel));
                 OnPropertyChanged(nameof(IsOvpLevelSupported));
                 OnPropertyChanged(nameof(IsOvpStateSupported));
                 OnPropertyChanged(nameof(IsOcpLevelSupported));
@@ -40,6 +43,8 @@ namespace FTS_PSU
         #endregion
 
         #region Properties
+
+        // The Channel property (ChannelName / ChannelAlias) comes from BasePsuTestStep
 
         // ── OVP ───────────────────────────────────────────────────────────────
         [Display("OVP State", Group: "Over-Voltage Protection", Order: 2,
@@ -85,6 +90,7 @@ namespace FTS_PSU
         public override void Run()
         {
             if (Psu == null) throw new ArgumentNullException("PSU instrument not assigned.");
+            if (!CheckChannel()) return;
 
             var def = PsuScpiRepository.GetDefinition(Psu.Model)
                 ?? throw new Exception($"No definition found for model '{Psu.Model}'.");
@@ -92,21 +98,22 @@ namespace FTS_PSU
             var cc  = def.CommonCommands;
             bool ok = true;
 
+            // Select the channel on multi-output models
+            PrepareChannel();
+
             // OVP State
             if (OvpState != "No Change" && IsOvpStateSupported)
             {
                 string cmd = OvpState == "Enable" ? cc.OvpStateOnCmd : cc.OvpStateOffCmd;
                 Log.Info($"OVP State -> {OvpState}");
-                Psu.ExecuteCommand(cmd, expectQuery: false);
+                Exec(cmd, expectQuery: false);
             }
 
             // OVP Level
             if (SetOvpLevel && IsOvpLevelSupported)
             {
-                string cmd = cc.OvpLevelCommand.Replace("{Value}",
-                    OvpLevel.ToString("G", System.Globalization.CultureInfo.InvariantCulture));
-                ok &= Psu.ScpiCommandValidated(cmd, cc.OvpLevelQuery,
-                    OvpLevel.ToString("G", System.Globalization.CultureInfo.InvariantCulture));
+                string vStr = OvpLevel.ToString("G", System.Globalization.CultureInfo.InvariantCulture);
+                ok &= Validated(cc.OvpLevelCommand.Replace("{Value}", vStr), cc.OvpLevelQuery, vStr);
             }
 
             // OCP State
@@ -114,16 +121,14 @@ namespace FTS_PSU
             {
                 string cmd = OcpState == "Enable" ? cc.OcpStateOnCmd : cc.OcpStateOffCmd;
                 Log.Info($"OCP State -> {OcpState}");
-                Psu.ExecuteCommand(cmd, expectQuery: false);
+                Exec(cmd, expectQuery: false);
             }
 
             // OCP Level
             if (SetOcpLevel && IsOcpLevelSupported)
             {
-                string cmd = cc.OcpLevelCommand.Replace("{Value}",
-                    OcpLevel.ToString("G", System.Globalization.CultureInfo.InvariantCulture));
-                ok &= Psu.ScpiCommandValidated(cmd, cc.OcpLevelQuery,
-                    OcpLevel.ToString("G", System.Globalization.CultureInfo.InvariantCulture));
+                string iStr = OcpLevel.ToString("G", System.Globalization.CultureInfo.InvariantCulture);
+                ok &= Validated(cc.OcpLevelCommand.Replace("{Value}", iStr), cc.OcpLevelQuery, iStr);
             }
 
             UpgradeVerdict(ok ? Verdict.Pass : Verdict.Fail);

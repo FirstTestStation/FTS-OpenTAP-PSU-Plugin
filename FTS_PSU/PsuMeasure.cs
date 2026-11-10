@@ -1,9 +1,7 @@
 using OpenTap;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
-using System.Linq;
 
 namespace FTS_PSU
 {
@@ -18,7 +16,7 @@ namespace FTS_PSU
         private GenericPsu _psu;
 
         [Display("PSU", Group: "Hardware", Order: 1)]
-        public GenericPsu Psu
+        public override GenericPsu Psu
         {
             get => _psu;
             set
@@ -39,27 +37,15 @@ namespace FTS_PSU
 
         #region Visibility helpers
         [Browsable(false)]
-        public bool IsMultiChannel =>
-            !string.IsNullOrEmpty(CC?.ChannelSelectCommand) &&
-            PsuScpiRepository.GetChannels(_psu?.Model).Count() > 1;
-
-        [Browsable(false)]
         public bool IsVoltageSupported => !string.IsNullOrEmpty(CC?.MeasVoltageQuery);
 
         [Browsable(false)]
         public bool IsCurrentSupported => !string.IsNullOrEmpty(CC?.MeasCurrentQuery);
-
-        [Browsable(false)]
-        public IEnumerable<string> AvailableChannels =>
-            PsuScpiRepository.GetChannels(_psu?.Model).Select(c => c.Name).Prepend("(default)");
         #endregion
 
         #region Properties
 
-        [Display("Channel", Group: "Setup", Order: 2)]
-        [EnabledIf(nameof(IsMultiChannel), true, HideIfDisabled = true)]
-        [AvailableValues(nameof(AvailableChannels))]
-        public string ChannelName { get; set; } = "(default)";
+        // The Channel property (ChannelName / ChannelAlias) comes from BasePsuTestStep
 
         [Display("Measure", Group: "Setup", Order: 3,
             Description: "Select which parameter to read back from the instrument.")]
@@ -88,18 +74,15 @@ namespace FTS_PSU
         public override void Run()
         {
             if (Psu == null) throw new ArgumentNullException("PSU instrument not assigned.");
+            if (!CheckChannel()) return;
 
             var def = PsuScpiRepository.GetDefinition(Psu.Model)
                 ?? throw new Exception($"No definition found for model '{Psu.Model}'.");
 
             var cc = def.CommonCommands;
 
-            // Channel select
-            if (IsMultiChannel && ChannelName != "(default)")
-            {
-                var ch = def.Channels.FirstOrDefault(c => c.Name == ChannelName);
-                if (ch != null) Psu.SelectChannel(ch.ScpiValue);
-            }
+            // Select the channel on multi-output models
+            PrepareChannel();
 
             string query;
             string unit;
@@ -125,7 +108,7 @@ namespace FTS_PSU
                 return;
             }
 
-            string raw = Psu.ExecuteCommand(query, expectQuery: true) ?? "";
+            string raw = Exec(query, expectQuery: true) ?? "";
 
             if (!double.TryParse(raw, NumberStyles.Any, CultureInfo.InvariantCulture, out double value))
             {

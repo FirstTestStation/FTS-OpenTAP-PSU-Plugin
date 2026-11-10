@@ -2,7 +2,6 @@ using OpenTap;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 
 namespace FTS_PSU
 {
@@ -16,41 +15,21 @@ namespace FTS_PSU
         private GenericPsu _psu;
 
         [Display("PSU", Group: "Hardware", Order: 1)]
-        public GenericPsu Psu
+        public override GenericPsu Psu
         {
             get => _psu;
             set
             {
                 _psu = value;
-                _cc  = null;
                 OnPropertyChanged(nameof(AvailableChannels));
                 OnPropertyChanged(nameof(IsMultiChannel));
             }
         }
-
-        private PsuCommonCommands _cc;
-        private PsuCommonCommands CC =>
-            _cc ??= PsuScpiRepository.GetDefinition(_psu?.Model)?.CommonCommands;
-        #endregion
-
-        #region Visibility helpers
-        [Browsable(false)]
-        public bool IsMultiChannel =>
-            !string.IsNullOrEmpty(CC?.ChannelSelectCommand) &&
-            PsuScpiRepository.GetChannels(_psu?.Model).Count() > 1;
-
-        [Browsable(false)]
-        public IEnumerable<string> AvailableChannels =>
-            PsuScpiRepository.GetChannels(_psu?.Model).Select(c => c.Name).Prepend("(default)");
         #endregion
 
         #region Properties
 
-        [Display("Channel", Group: "Setup", Order: 2,
-            Description: "Output channel to control. Leave '(default)' for single-output models.")]
-        [EnabledIf(nameof(IsMultiChannel), true, HideIfDisabled = true)]
-        [AvailableValues(nameof(AvailableChannels))]
-        public string ChannelName { get; set; } = "(default)";
+        // The Channel property (ChannelName / ChannelAlias) comes from BasePsuTestStep
 
         [Display("Output State", Group: "Output Control", Order: 3,
             Description: "Enable or Disable the PSU output.")]
@@ -71,18 +50,15 @@ namespace FTS_PSU
         public override void Run()
         {
             if (Psu == null) throw new ArgumentNullException("PSU instrument not assigned.");
+            if (!CheckChannel()) return;
 
             var def = PsuScpiRepository.GetDefinition(Psu.Model)
                 ?? throw new Exception($"No definition found for model '{Psu.Model}'.");
 
             var cc = def.CommonCommands;
 
-            // Channel select for multi-output
-            if (IsMultiChannel && ChannelName != "(default)")
-            {
-                var ch = def.Channels.FirstOrDefault(c => c.Name == ChannelName);
-                if (ch != null) Psu.SelectChannel(ch.ScpiValue);
-            }
+            // Select the channel on multi-output models
+            PrepareChannel();
 
             if (OutputState == "No Change")
             {
@@ -101,31 +77,18 @@ namespace FTS_PSU
                 return;
             }
 
-            // For models that embed channel in the output command (e.g. "OUTP {Channel},ON")
-            if (IsMultiChannel && ChannelName != "(default)")
-            {
-                var ch = def.Channels.FirstOrDefault(c => c.Name == ChannelName);
-                if (ch != null) cmd = cmd.Replace("{Channel}", ch.ScpiValue);
-            }
+            Log.Info($"Output → {OutputState}" + (string.IsNullOrEmpty(ChannelAlias) ? "" : $" ({ChannelName})"));
 
-            Log.Info($"Output → {OutputState}");
-            Psu.ExecuteCommand(cmd, expectQuery: false);
+            // {Channel} in the command (e.g. "OUTP {Channel},ON") is replaced by Exec
+            Exec(cmd, expectQuery: false);
             Psu.OutputEnabled = enabling;
 
             // Verify
             if (VerifyState && !string.IsNullOrEmpty(cc.OutputQuery))
             {
-                string query = cc.OutputQuery;
-                if (IsMultiChannel && ChannelName != "(default)")
-                {
-                    var ch = def.Channels.FirstOrDefault(c => c.Name == ChannelName);
-                    if (ch != null) query = query.Replace("{Channel}", ch.ScpiValue);
-                }
-
                 TapThread.Sleep(150);
-                string actual = Psu.ExecuteCommand(query, expectQuery: true) ?? "";
-                bool match = ScpiHelper.ValuesMatch(expected, actual,
-                    cc.ValidationTolerance);
+                string actual = Exec(cc.OutputQuery, expectQuery: true) ?? "";
+                bool match = ScpiHelper.ValuesMatch(expected, actual, cc.ValidationTolerance);
 
                 Verdict v = match ? Verdict.Pass : Verdict.Fail;
                 PublishString("OutputState", actual, expected, "", v);
