@@ -31,7 +31,9 @@
     <!-- Validation TapSettings -->
     <File Path="Packages/FTS_PSU/validation/*.TapSettings" />
 
-    
+
+    <File Path="Packages/FTS_PSU/Validation/Logs/*.txt"
+      SourcePath="Packages/FTS_PSU/Validation/Logs/*.txt" />
 
   </Files>
 

@@ -8,9 +8,11 @@ The plugin is not tied to any specific PSU model: a lightweight XML file, one pe
 
 ## Supported Instruments
 
-| Model | Interface | Voltage Ranges | Validated |
+| Model | Interface | Voltage Ranges | Validation status |
 |---|---|---|---|
-| Keysight / Agilent E3644A | GPIB / RS-232 | P8V, P20V | yes |
+| Keysight / Agilent E3644A | GPIB / RS-232 | P8V, P20V | Verified |
+| Rigol DP821 | [interface] | CH1 60 V / 1 A, CH2 8 V / 10 A | Simulated |
+| Tektronix PWS4000 series (PWS4205 to PWS4721) | [interface] | [voltage ranges] | Simulated |
 
 Adding support for a new model requires only a new XML definition file in `PsuModels/` — no C# code changes, no repository edits.
 
@@ -74,14 +76,32 @@ To install the `FTS_PSU` plugin, two methods are available: download the TapPack
 
 The OpenTAP plugin test steps have been verified by running a validation TapPlan. No other instrument was required to perform the validation.
 
-The validation TapPlan exercises all plugin test steps against an E3644A and serves as both a post-install functional check and a practical usage reference. It must not be considered a selftest of the instrument.
+The validation of the test steps does not verify the functionality of the instrument; it only verifies that the test steps execute the commands and provide the expected answers.
 
-The package ships the validation plan and the bench settings it needs. They are installed under `Packages/FTS_PSU/Validation/`.
+The validation TapPlan must not be considered a selftest of the instrument. It exercises all plugin test steps and serves as both a post-install functional check and a practical usage reference.
 
-| File | Purpose |
+The package ships the validation plans and the bench settings they need. They are installed under `Packages/FTS_PSU/Validation/`.
+
+| File | Purpose | Status |
+|---|---|---|
+| `Keysight_E3644A_Validation_[Verified].TapPlan` | Validation plan for the Keysight E3644A (9 sequences, 56 steps) | Verified |
+| `Rigol_DP821_Validation_[Simulated].TapPlan` | Validation plan for the Rigol DP821, both channels (13 sequences, 127 steps) | Simulated |
+| `Tektronix_PWS4000_Validation_[Simulated].TapPlan` | Validation plan for the Tektronix PWS4000 series (10 sequences, 70 steps) | Simulated |
+| `PSU.TapSettings` | Bench settings: the `PSU` instrument entry (VISA alias `Psu`, model `E3644A`) that the plans reference | — |
+
+### Validation status
+
+Each validation plan and each supported instrument has one of three statuses:
+
+| Status | Meaning |
 |---|---|
-| `E3644A_PSU_Validation.TapPlan` | Validation plan for the Keysight E3644A |
-| `PSU.TapSettings` | Bench settings: the PSU instrument entry that the plan references |
+| **Verified** | The validation TapPlan was run against the real instrument and every step ended with a **PASS** verdict. |
+| **Simulated** | The validation TapPlan was run against a simulated instrument only ([FTS Simulator](https://github.com/FirstTestStation/FTS_Simulator)). Not yet run against the real instrument, and a **PASS** on each step is not guaranteed. |
+| **Not Tested** | No validation TapPlan has been run for this instrument. |
+
+The status is shown in the *Validation status* column of *Supported Instruments*, in the *Status* column above, and in the file name of each validation plan.
+
+> **Note:** The Rigol DP821 and the Tektronix PWS4000 series have been validated against the FTS Simulator only. Their XML definitions have been developed but have not yet been validated on the real instrument.
 
 > **Note:** A physical or simulated PSU needs to be present to run the validation plan. With a simulated instrument, a **PASS** on each test step is not guaranteed.
 
@@ -92,7 +112,9 @@ Before running the validation plan, the instrument must be defined in **Keysight
 1. Connect the PSU to the computer (GPIB or RS-232).
 2. Open **Keysight Connection Expert** and check that the instrument is detected under *Devices and Interfaces*, with its communication settings matching the instrument configuration.
 3. Define the alias **`Psu`** for the instrument address. This is the address name already selected in the imported `PSU.TapSettings`, so the plan works without any change in the instrument settings. In Keysight Connection Expert, the alias is set in the instrument properties as the VISA alias.
-4. Test the communication with **Interactive IO**: send the `*IDN?` query and check that the instrument returns its identification string (it must contain `E3644A`, as checked by step 1.1 of the plan).
+4. Test the communication with **Interactive IO**: send the `*IDN?` query and check that the instrument returns its identification string (it must contain the model name checked by the *Instrument Identity* sequence of the plan, for example `E3644A`).
+
+> **Note:** To run a plan against the FTS Simulator, define the alias **`Psu`** on the virtual serial port of the simulated PSU instead of a physical address.
 
 > **Note:** Connection Expert is used here as an example. Any other tool that can define the resource and test the communication can be used instead, such as NI-MAX or a Python script (for example with PyVISA).
 
@@ -103,8 +125,8 @@ If the instrument is not defined, or if its name differs from the one in the ben
 ### Using them
 
 1. Import `PSU.TapSettings` from the Bench Settings window (*Settings → Bench*, **Import**), or recreate the instrument there.
-2. In the instrument settings, check that the address matches the resource defined in Automation Explorer, or select the model (`E3644A`) and the resource of your own instrument.
-3. Load the validation plan in the OpenTAP Editor: select **File → Open** (or `Ctrl+O`), go to the `Packages/FTS_PSU/Validation/` folder of the OpenTAP installation, and open `E3644A_PSU_Validation.TapPlan`.
+2. In the instrument settings, check that the address matches the resource defined in Automation Explorer, or select the model of your own instrument (`E3644A` is preselected in the imported settings) and its resource.
+3. Load the validation plan in the OpenTAP Editor: select **File → Open** (or `Ctrl+O`), go to the `Packages/FTS_PSU/Validation/` folder of the OpenTAP installation, and open the plan matching your instrument, for example `Keysight_E3644A_Validation__Verified_.TapPlan`.
 4. Check that each step shows the PSU instrument without a warning icon. If a step shows a warning, the instrument was not found in the bench settings (see step 1).
 5. Click **Run** to start the plan and check that every step ends with a **PASS** verdict.
 
@@ -141,7 +163,7 @@ To set up the development environment, you can follow the [OpenTAP SDK YouTube t
 3. Set the configuration to **Release** (the package is only created in Release).
 4. In Solution Explorer, right-click the project and select **Pack**.
 
-This builds the plugin and produces `FTS_PSU.<version>.TapPackage` containing the DLL, the XML definition files (`PsuModels/`) and the validation files (`Validation/`: TapPlan and `PSU.TapSettings`).
+This builds the plugin and produces `FTS_PSU.<version>.TapPackage` containing the DLL, the XML definition files (`PsuModels/`) and the validation files (`Validation/`: TapPlans and `PSU.TapSettings`).
 
 ---
 
@@ -150,7 +172,7 @@ This builds the plugin and produces `FTS_PSU.<version>.TapPackage` containing th
 1. Create a new XML file in `PsuModels/`.
 2. Define `CommonCommands`, `Channels`, and `VoltageRanges` for the new model.
 3. Add the file to `package.xml` under `<Files>` if it is not already covered by a wildcard.
-4. Optionally add a validation plan in `Validation/`.
+4. Optionally add a validation plan in `Validation/`, with its status (**Verified** or **Simulated**) in the file name.
 
 No C# code changes required.
 

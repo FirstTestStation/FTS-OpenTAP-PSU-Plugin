@@ -37,11 +37,15 @@
       <PsuModelFiles Include="$(OutDir)PsuModels\*.xml" />
       <ValidationFiles Include="$(OutDir)Validation\*.TapPlan" />
       <ValidationFiles Include="$(OutDir)Validation\*.TapSettings" />
+      <ValidationLogFiles Include="$(MSBuildProjectDirectory)\Validation\Logs\*.txt" />
     </ItemGroup>
     <MakeDir Directories="$(OutDir)Packages\FTS_PSU\PsuModels" />
     <MakeDir Directories="$(OutDir)Packages\FTS_PSU\Validation" />
+    <MakeDir Directories="$(OutDir)Packages\FTS_PSU\Validation\Logs" />
+    
     <Copy SourceFiles="@(PsuModelFiles)" DestinationFolder="$(OutDir)Packages\FTS_PSU\PsuModels\" />
     <Copy SourceFiles="@(ValidationFiles)" DestinationFolder="$(OutDir)Packages\FTS_PSU\Validation\" />
+    <Copy SourceFiles="@(ValidationLogFiles)" DestinationFolder="$(OutDir)Packages\FTS_PSU\Validation\Logs\" />
   </Target>
 
   <ItemGroup>

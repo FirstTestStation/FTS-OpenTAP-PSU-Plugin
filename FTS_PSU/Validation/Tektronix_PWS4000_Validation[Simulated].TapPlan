@@ -1,0 +1,692 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestPlan type="OpenTap.TestPlan">
+  <Steps>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="5037ec4e-9fc7-45da-b8fe-e582e00945b8" OpenTap.Visibility="Visible">
+      <Name Metadata="Step Name">1 - Instrument Identity</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_PSU.PsuQry" Id="b02103ee-735f-492c-bcef-c4e6612a3019">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>IDN</QueryAlias>
+          <ScpiQuery>*IDN?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>PWS4</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">1.1 - IDN Query</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuCmd" Id="88ca3a33-a3f1-47df-bfbc-de1295a07f6f">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <CommandAlias>Reset</CommandAlias>
+          <ParamCommandAlias></ParamCommandAlias>
+          <QueryAlias></QueryAlias>
+          <ScpiCommand>*RST</ScpiCommand>
+          <ParameterValue />
+          <ParameterValue2 />
+          <Validate>false</Validate>
+          <ValidationQuery />
+          <ExpectedResponse />
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">1.2 - RST Reset</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuCmd" Id="1da9df75-913f-496a-9d8f-0291dab02ef2">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <CommandAlias>Clear</CommandAlias>
+          <ParamCommandAlias></ParamCommandAlias>
+          <QueryAlias></QueryAlias>
+          <ScpiCommand>*CLS</ScpiCommand>
+          <ParameterValue />
+          <ParameterValue2 />
+          <Validate>false</Validate>
+          <ValidationQuery />
+          <ExpectedResponse />
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">1.3 - CLS Clear Status</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="acc5295e-1ea8-40ae-8b8b-709034af8cb2">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>System Error</QueryAlias>
+          <ScpiQuery>SYST:ERR?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>No error</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">1.4 - SYST ERR After Reset</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="2f2e6d4b-c409-4a83-8f3c-5682db0f7a75">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>Version</QueryAlias>
+          <ScpiQuery>SYST:VERS?</ScpiQuery>
+          <CheckResponse>false</CheckResponse>
+          <Expected />
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">1.5 - SCPI Version (log)</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="3a03b278-ea87-48af-9d91-b3f576c77c0f" OpenTap.Visibility="Visible">
+      <Name Metadata="Step Name">2 - Output Control</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_PSU.PsuOutputControl" Id="af17ebab-c323-4f88-b70a-6c41e32531e8">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <OutputState>Disable</OutputState>
+          <VerifyState>true</VerifyState>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">2.1 - Output OFF Baseline</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuOutputControl" Id="5604cdf0-3d3d-40d7-b27e-6d4431a1e2fb">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <OutputState>Enable</OutputState>
+          <VerifyState>true</VerifyState>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">2.2 - Output ON Verify</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuOutputControl" Id="a8178c68-418c-4ac0-baa7-7afa00ddf980">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <OutputState>Disable</OutputState>
+          <VerifyState>true</VerifyState>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">2.3 - Output OFF Before Programming</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="7ed9d825-04e7-4cca-b4ce-fd951e774ff8" OpenTap.Visibility="Visible">
+      <Name Metadata="Step Name">3 - Voltage Tests (valid for PWS4205 to PWS4721)</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_PSU.PsuSetOutput" Id="0d76ad41-2dec-4dd2-8ca8-ea097aeb193e">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <SetVoltageRange>false</SetVoltageRange>
+          <VoltageRangeAlias></VoltageRangeAlias>
+          <SetVoltage>true</SetVoltage>
+          <Voltage>5</Voltage>
+          <SetCurrent>true</SetCurrent>
+          <Current>0.5</Current>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">3.1 - Set 5.0V / 0.5A</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuOutputControl" Id="65257af0-5e1f-45d0-9cff-97d13a8f90ec">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <OutputState>Enable</OutputState>
+          <VerifyState>true</VerifyState>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">3.2 - Output ON</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="OpenTap.Plugins.BasicSteps.DelayStep" Id="a6c8a046-c985-4a7a-9c3c-4bde315a1f26">
+          <DelaySecs>0.5</DelaySecs>
+          <Name Metadata="Step Name">3.3 - Settle 500ms</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuMeasure" Id="bfce6dc5-98f0-4aa4-90bc-43a330cfc4df">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <Target>Voltage</Target>
+          <LowLimit>4.95</LowLimit>
+          <HighLimit>5.05</HighLimit>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">3.4 - Measure Voltage 5.0V ±1%</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuMeasure" Id="ce5ad000-b3c2-4729-8261-4cb554b29889">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <Target>Current</Target>
+          <LowLimit>0</LowLimit>
+          <HighLimit>0.1</HighLimit>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">3.5 - Measure Current No-Load</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuSetOutput" Id="184d4f62-6f22-4438-9620-bc77ae3ddf03">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <SetVoltageRange>false</SetVoltageRange>
+          <VoltageRangeAlias></VoltageRangeAlias>
+          <SetVoltage>true</SetVoltage>
+          <Voltage>10</Voltage>
+          <SetCurrent>true</SetCurrent>
+          <Current>0.5</Current>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">3.6 - Set 10.0V / 0.5A</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="OpenTap.Plugins.BasicSteps.DelayStep" Id="de77c1de-e26f-4299-a107-2df8ed07c71b">
+          <DelaySecs>0.5</DelaySecs>
+          <Name Metadata="Step Name">3.7 - Settle 500ms</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuMeasure" Id="9d545e9e-3140-4170-9dfb-21bdba01a150">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <Target>Voltage</Target>
+          <LowLimit>9.9</LowLimit>
+          <HighLimit>10.1</HighLimit>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">3.8 - Measure Voltage 10.0V ±1%</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuMeasure" Id="710c7e83-4724-4746-a766-c391ab73f82e">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <Target>Current</Target>
+          <LowLimit>0</LowLimit>
+          <HighLimit>0.1</HighLimit>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">3.9 - Measure Current No-Load</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuSetOutput" Id="02af0be3-8b10-440d-9aab-78794f1729d8">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <SetVoltageRange>false</SetVoltageRange>
+          <VoltageRangeAlias></VoltageRangeAlias>
+          <SetVoltage>true</SetVoltage>
+          <Voltage>15</Voltage>
+          <SetCurrent>true</SetCurrent>
+          <Current>0.5</Current>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">3.10 - Set 15.0V / 0.5A</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="OpenTap.Plugins.BasicSteps.DelayStep" Id="4a366823-6c41-43da-b84e-ceae7c236953">
+          <DelaySecs>0.5</DelaySecs>
+          <Name Metadata="Step Name">3.11 - Settle 500ms</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuMeasure" Id="8a80ec83-87db-4f36-b7f8-6b7ac8382b51">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <Target>Voltage</Target>
+          <LowLimit>14.85</LowLimit>
+          <HighLimit>15.15</HighLimit>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">3.12 - Measure Voltage 15.0V ±1%</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuMeasure" Id="a17eebc9-ebc4-4fdb-8e56-ec9e9d380912">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <Target>Current</Target>
+          <LowLimit>0</LowLimit>
+          <HighLimit>0.1</HighLimit>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">3.13 - Measure Current No-Load</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="20974973-1793-40e3-8001-84bf512acff5">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>Operation Condition</QueryAlias>
+          <ScpiQuery>STAT:OPER:COND?</ScpiQuery>
+          <CheckResponse>false</CheckResponse>
+          <Expected />
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">3.14 - Operation Condition (log)</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuOutputControl" Id="3232d4a2-b7b9-47df-8e62-5497451e5bc4">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <OutputState>Disable</OutputState>
+          <VerifyState>true</VerifyState>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">3.15 - Output OFF</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="f3d34207-a032-45d3-80e1-672bceab693c" OpenTap.Visibility="Visible">
+      <Name Metadata="Step Name">4 - OVP Settings</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_PSU.PsuProtection" Id="58a9c206-1aae-4f20-a251-796c534c41ea">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <OvpState>Enable</OvpState>
+          <OvpLevel>12</OvpLevel>
+          <SetOvpLevel>true</SetOvpLevel>
+          <OcpState>No Change</OcpState>
+          <OcpLevel>1</OcpLevel>
+          <SetOcpLevel>false</SetOcpLevel>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">4.1 - OVP Enable Level 12.0V</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="0140fec9-d970-4702-bace-30da0d3440ac">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>OVP State</QueryAlias>
+          <ScpiQuery>VOLT:PROT:STAT?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>1</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">4.2 - OVP State ON Verify</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="4592772c-cad2-4293-91b3-2755da571772">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>OVP Level</QueryAlias>
+          <ScpiQuery>VOLT:PROT?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>12</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">4.3 - OVP Level Verify</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="eb3cb165-aa0a-4e23-a9bd-f49a2dd2fb2b">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>Condition Register</QueryAlias>
+          <ScpiQuery>STAT:QUES:COND?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>0</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">4.4 - OVP Not Tripped (condition bit0 = 0)</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuProtection" Id="db239a0c-7f40-421a-814f-3ae738c58aa6">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <OvpState>Disable</OvpState>
+          <OvpLevel>7</OvpLevel>
+          <SetOvpLevel>false</SetOvpLevel>
+          <OcpState>No Change</OcpState>
+          <OcpLevel>1</OcpLevel>
+          <SetOcpLevel>false</SetOcpLevel>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">4.5 - OVP Disable</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="8d5f022a-ae5d-4aad-abb4-385484df0436">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>OVP State</QueryAlias>
+          <ScpiQuery>VOLT:PROT:STAT?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>0</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">4.6 - OVP State OFF Verify</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuCmd" Id="cf60e9d5-d3a8-4b7b-91f2-4828fb57b9ae">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <CommandAlias>OVP Clear</CommandAlias>
+          <ParamCommandAlias></ParamCommandAlias>
+          <QueryAlias></QueryAlias>
+          <ScpiCommand>OUTP:PROT:CLE</ScpiCommand>
+          <ParameterValue />
+          <ParameterValue2 />
+          <Validate>false</Validate>
+          <ValidationQuery />
+          <ExpectedResponse />
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">4.7 - OVP Clear</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="d40479d1-4cd2-4316-b594-3aff6de47a68" OpenTap.Visibility="Visible">
+      <Name Metadata="Step Name">5 - Max Voltage Limit</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_PSU.PsuCmd" Id="d5e4c807-8518-4ad4-8cba-95915d9a5fd7">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <CommandAlias></CommandAlias>
+          <ParamCommandAlias>Set Max Voltage</ParamCommandAlias>
+          <QueryAlias>Max Voltage</QueryAlias>
+          <ScpiCommand />
+          <ParameterValue>20</ParameterValue>
+          <ParameterValue2 />
+          <Validate>true</Validate>
+          <ValidationQuery>VOLT:RANG?</ValidationQuery>
+          <ExpectedResponse>20</ExpectedResponse>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">5.1 - Set Max Voltage 20V Validate</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuSetOutput" Id="6dd24ef8-98f1-4737-8859-e07373b04489">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <SetVoltageRange>false</SetVoltageRange>
+          <VoltageRangeAlias></VoltageRangeAlias>
+          <SetVoltage>true</SetVoltage>
+          <Voltage>5</Voltage>
+          <SetCurrent>true</SetCurrent>
+          <Current>0.5</Current>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">5.2 - Set 5.0V / 0.5A (below limit)</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="6c1203e5-b878-4bbb-8336-d669530cace0" OpenTap.Visibility="Visible">
+      <Name Metadata="Step Name">6 - OVP Trip Verification</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_PSU.PsuSetOutput" Id="8d4665d6-ecea-4077-b97e-c2e2694c227c">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <SetVoltageRange>false</SetVoltageRange>
+          <VoltageRangeAlias></VoltageRangeAlias>
+          <SetVoltage>true</SetVoltage>
+          <Voltage>5</Voltage>
+          <SetCurrent>true</SetCurrent>
+          <Current>0.5</Current>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">6.1 - Set 5.0V / 0.5A</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuProtection" Id="d373aad5-25d4-4e5c-9f4b-cd11871d7e74">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <OvpState>Enable</OvpState>
+          <OvpLevel>3</OvpLevel>
+          <SetOvpLevel>true</SetOvpLevel>
+          <OcpState>No Change</OcpState>
+          <OcpLevel>1</OcpLevel>
+          <SetOcpLevel>false</SetOcpLevel>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">6.2 - Set OVP 3.0V (below Vset to force trip)</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuOutputControl" Id="f5536600-13ce-4466-9e96-76ff92f97bc7">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <OutputState>Enable</OutputState>
+          <VerifyState>false</VerifyState>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">6.3 - Output ON (expect OVP trip)</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="OpenTap.Plugins.BasicSteps.DelayStep" Id="2fe523f0-d135-42dc-b183-a32c2cc2068d">
+          <DelaySecs>0.3</DelaySecs>
+          <Name Metadata="Step Name">6.4 - Settle 300ms</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="e6a38008-4b95-4c1f-a832-231ec5b7a55c">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>Condition Register</QueryAlias>
+          <ScpiQuery>STAT:QUES:COND?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>1</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">6.5 - Verify OVP Tripped (condition bit0 = 1)</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="9394d45c-d1a7-4b35-b6ab-1457c72062ab">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>Output State</QueryAlias>
+          <ScpiQuery>OUTP?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>0</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">6.6 - Output Forced OFF (expect 0)</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuProtection" Id="e1f6f81f-ad5a-44b6-9857-4b3bae6d2360">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <OvpState>Enable</OvpState>
+          <OvpLevel>12</OvpLevel>
+          <SetOvpLevel>true</SetOvpLevel>
+          <OcpState>No Change</OcpState>
+          <OcpLevel>1</OcpLevel>
+          <SetOcpLevel>false</SetOcpLevel>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">6.7 - Set OVP 12.0V (over Vset to remove overvoltage)</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuCmd" Id="1011b7e3-0003-48ce-80be-2f18585a9f6c">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <CommandAlias>OVP Clear</CommandAlias>
+          <ParamCommandAlias></ParamCommandAlias>
+          <QueryAlias></QueryAlias>
+          <ScpiCommand>OUTP:PROT:CLE</ScpiCommand>
+          <ParameterValue />
+          <ParameterValue2 />
+          <Validate>false</Validate>
+          <ValidationQuery />
+          <ExpectedResponse />
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">6.8 - OVP Clear Latch</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="d18cf6ce-045a-4276-b204-921fcba5d4b9">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>Condition Register</QueryAlias>
+          <ScpiQuery>STAT:QUES:COND?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>0</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">6.9 - Verify Latch Cleared (condition bit0 = 0)</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuProtection" Id="176336c3-2573-4dff-b401-9cd18107a954">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <OvpState>Disable</OvpState>
+          <OvpLevel>7</OvpLevel>
+          <SetOvpLevel>false</SetOvpLevel>
+          <OcpState>No Change</OcpState>
+          <OcpLevel>1</OcpLevel>
+          <SetOcpLevel>false</SetOcpLevel>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">6.10 - OVP Disable</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="cdacf288-e183-4e9b-900a-8d79cc40a4c3" OpenTap.Visibility="Visible">
+      <Name Metadata="Step Name">7 - Power-On State and Key Beep</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_PSU.PsuCmd" Id="2053561f-0730-4460-8ee3-339e50f32bf6">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <CommandAlias></CommandAlias>
+          <ParamCommandAlias>Set Power-On State</ParamCommandAlias>
+          <QueryAlias>Power-On State</QueryAlias>
+          <ScpiCommand />
+          <ParameterValue>RST</ParameterValue>
+          <ParameterValue2 />
+          <Validate>true</Validate>
+          <ValidationQuery>OUTP:PON?</ValidationQuery>
+          <ExpectedResponse>RST</ExpectedResponse>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">7.1 - Power-On State RST Validate</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuCmd" Id="ad0087cb-2ff7-4307-a389-23f15c0c5aa0">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <CommandAlias></CommandAlias>
+          <ParamCommandAlias>Key Beep</ParamCommandAlias>
+          <QueryAlias></QueryAlias>
+          <ScpiCommand />
+          <ParameterValue>OFF</ParameterValue>
+          <ParameterValue2 />
+          <Validate>false</Validate>
+          <ValidationQuery></ValidationQuery>
+          <ExpectedResponse></ExpectedResponse>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">7.2 - Key Beep OFF</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="d29a832c-c424-4614-86e7-7620767a885a" OpenTap.Visibility="Visible">
+      <Name Metadata="Step Name">8 - Setup Memory Save and Recall</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_PSU.PsuSetOutput" Id="c9a12e53-586b-4a33-830c-66e406645586">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <SetVoltageRange>false</SetVoltageRange>
+          <VoltageRangeAlias></VoltageRangeAlias>
+          <SetVoltage>true</SetVoltage>
+          <Voltage>6</Voltage>
+          <SetCurrent>true</SetCurrent>
+          <Current>0.5</Current>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">8.1 - Set 6.0V / 0.5A</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuCmd" Id="d6cb5d5a-0d07-488d-8b4a-7c2919d20b9f">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <CommandAlias></CommandAlias>
+          <ParamCommandAlias>Save State 1 to 40</ParamCommandAlias>
+          <QueryAlias></QueryAlias>
+          <ScpiCommand />
+          <ParameterValue>1</ParameterValue>
+          <ParameterValue2 />
+          <Validate>false</Validate>
+          <ValidationQuery></ValidationQuery>
+          <ExpectedResponse></ExpectedResponse>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">8.2 - Save State 1</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuSetOutput" Id="a32f64c7-8137-4561-8240-e2c46a20f410">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <SetVoltageRange>false</SetVoltageRange>
+          <VoltageRangeAlias></VoltageRangeAlias>
+          <SetVoltage>true</SetVoltage>
+          <Voltage>9</Voltage>
+          <SetCurrent>true</SetCurrent>
+          <Current>0.3</Current>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">8.3 - Change to 9.0V / 0.3A</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuCmd" Id="b09ededc-5c16-4217-98fe-2cce3a2537fa">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <CommandAlias></CommandAlias>
+          <ParamCommandAlias>Recall State 1 to 40</ParamCommandAlias>
+          <QueryAlias></QueryAlias>
+          <ScpiCommand />
+          <ParameterValue>1</ParameterValue>
+          <ParameterValue2 />
+          <Validate>false</Validate>
+          <ValidationQuery></ValidationQuery>
+          <ExpectedResponse></ExpectedResponse>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">8.4 - Recall State 1</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="0d4679bf-2d5a-4ad5-a2b1-4a501f91fe4c">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>Voltage Set</QueryAlias>
+          <ScpiQuery>VOLT?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>6</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">8.5 - Voltage Restored (expect 6)</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="72aad303-6865-4a7e-a394-231f8558291b">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>Current Set</QueryAlias>
+          <ScpiQuery>CURR?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>0.5</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">8.6 - Current Restored (expect 0.5)</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="2919c0b4-5a73-4a9b-88c1-82f12ba9abb3" OpenTap.Visibility="Visible">
+      <Name Metadata="Step Name">9 - Status Registers and Self-Test</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_PSU.PsuQry" Id="905479fe-be11-42b5-92a7-e1e477cd9df5">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>Condition Register</QueryAlias>
+          <ScpiQuery>STAT:QUES:COND?</ScpiQuery>
+          <CheckResponse>false</CheckResponse>
+          <Expected />
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">9.1 - Condition Register Log</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="3ba43d4c-8d8d-44b6-89d4-82ebab50ccd9">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>*ESR?</QueryAlias>
+          <ScpiQuery>*ESR?</ScpiQuery>
+          <CheckResponse>false</CheckResponse>
+          <Expected />
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">9.2 - ESR Log</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="4c9b150f-fc07-4446-99d2-a3947e6d0245">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>*STB?</QueryAlias>
+          <ScpiQuery>*STB?</ScpiQuery>
+          <CheckResponse>false</CheckResponse>
+          <Expected />
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">9.3 - STB Log</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="d83008fc-1294-49a3-b7b2-06ed9eae29d6">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>*OPC?</QueryAlias>
+          <ScpiQuery>*OPC?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>1</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">9.4 - OPC Expect 1</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="ddc9c137-4905-4560-b8ce-69936fb6ebe1">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>*TST?</QueryAlias>
+          <ScpiQuery>*TST?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>0</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">9.5 - Self-Test Expect 0</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="d9bb86b8-4903-4079-945b-e12beb2b97ff">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>Meas Power</QueryAlias>
+          <ScpiQuery>FETC:POW?</ScpiQuery>
+          <CheckResponse>false</CheckResponse>
+          <Expected />
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">9.6 - Meas Power (log)</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuQry" Id="1c34c401-1cf3-4c75-b2c1-81d96ae40e03">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>System Error</QueryAlias>
+          <ScpiQuery>SYST:ERR?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>No error</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">9.7 - SYST ERR Final Check</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+    <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="662b33e9-8f49-4562-8b22-09d9207314a8" OpenTap.Visibility="Visible">
+      <Name Metadata="Step Name">10 - Cleanup</Name>
+      <ChildTestSteps>
+        <TestStep type="FTS_PSU.PsuQry" Id="5e96440c-6d29-4f0d-88cc-3d0cebb83957">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <QueryAlias>System Error</QueryAlias>
+          <ScpiQuery>SYST:ERR?</ScpiQuery>
+          <CheckResponse>true</CheckResponse>
+          <Expected>No error</Expected>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">10.1 - Check Error?</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuOutputControl" Id="db293c30-f1d2-41fe-95ab-9c40225909c3">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <OutputState>Disable</OutputState>
+          <VerifyState>false</VerifyState>
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">10.2 - Output OFF</Name>
+          <ChildTestSteps />
+        </TestStep>
+        <TestStep type="FTS_PSU.PsuCmd" Id="06148510-be9b-4dd9-a036-0a7113b9d36d">
+          <Psu Source="OpenTap.InstrumentSettings">PSU</Psu>
+          <CommandAlias>Reset</CommandAlias>
+          <ParamCommandAlias></ParamCommandAlias>
+          <QueryAlias></QueryAlias>
+          <ScpiCommand>*RST</ScpiCommand>
+          <ParameterValue />
+          <ParameterValue2 />
+          <Validate>false</Validate>
+          <ValidationQuery />
+          <ExpectedResponse />
+          <ChannelAlias></ChannelAlias>
+          <Name Metadata="Step Name">10.3 - Reset Safe State</Name>
+          <ChildTestSteps />
+        </TestStep>
+      </ChildTestSteps>
+    </TestStep>
+  </Steps>
+  <Package.Dependencies>
+    <Package Name="OpenTAP" Version="^9.32.3+026697de" />
+  </Package.Dependencies>
+</TestPlan>

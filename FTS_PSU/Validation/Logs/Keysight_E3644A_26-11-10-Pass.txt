@@ -1,0 +1,412 @@
+00:00:00.000000 ; TestPlan       ; Information ; Starting TestPlan 'Keysight_E3644A_Validation' on 11/10/2026 16:29:21, 56 of 56 TestSteps enabled.
+00:00:00.020507 ; TestPlan       ; Debug       ; Saved Test Plan XML [4.22 ms]
+00:00:00.023645 ; Settings       ; Debug       ; No settings file exists for TestPlanRunPackageParameterMonitor. A new instance with default values has been created. [120 us]
+00:00:00.023764 ; Settings       ; Debug       ; No settings file exists for LogStamper. A new instance with default values has been created. [74.7 us]
+00:00:00.024232 ; Settings       ; Debug       ; No settings file exists for UsageStatisticsRunMonitor. A new instance with default values has been created. [448 us]
+00:00:00.064021 ; WTL            ; Debug       ; License found TAP_Engine
+00:00:00.064243 ; License        ; Debug       ; License resolved: KS8000A|KS8400A|TAP_Engine|TAP_EditorX [32.7 ms]
+00:00:00.066746 ; KS8000         ; Debug       ; KS8000 installation id bd307d3b24714bacbe4854e7b7a8c179340cd837 [2.43 ms]
+00:00:00.096158 ; Log            ; Information ; Resource "Log" opened. [1.21 ms]
+00:00:00.096938 ; PSU            ; Debug       ; Connecting to 'Psu'
+00:00:00.195212 ; PSU            ; Information ; Setting PSU to Remote mode.
+00:00:00.320126 ; PSU            ; Debug       ; SCPI >> SYST:REM;*OPC? [124 ms]
+00:00:00.320136 ; PSU            ; Debug       ; SCPI << 1 
+00:00:00.320142 ; PSU            ; Information ; [Open] PSU 'E3644A' ready.
+00:00:00.320149 ; PSU            ; Information ; Resource "PSU (Psu)" opened. [225 ms]
+00:00:00.484192 ; Usage Statistics ; Information ; Resource "Usage Statistics" opened. [389 ms]
+00:00:00.492382 ; TestPlan       ; Debug       ; PrePlanRun Methods completed [1.14 ms]
+00:00:00.499258 ; TestPlan       ; Information ; "1 - Instrument Identity" started.
+00:00:00.501414 ; TestPlan       ; Information ; "1 - Instrument Identity \ 1.1 - IDN Query" started.
+00:00:00.595298 ; PSU            ; Debug       ; SCPI >> *IDN? [90.2 ms]
+00:00:00.595303 ; PSU            ; Debug       ; SCPI << Agilent Technologies,E3644A,0,1.8-5.0-1.0 
+00:00:00.595447 ; TestStep       ; Information ; Query: *IDN? -> 'Agilent Technologies,E3644A,0,1.8-5.0-1.0'
+00:00:00.596476 ; TestStep       ; Information ; [1.1 - IDN Query] IDN = 'Agilent Technologies,E3644A,0,1.8-5.0-1.0' | Expected 'E3644A' | Pass
+00:00:00.603683 ; TestPlan       ; Information ; "1 - Instrument Identity \ 1.1 - IDN Query" completed with verdict 'Pass'. [101 ms]
+00:00:00.604062 ; TestPlan       ; Information ; "1 - Instrument Identity \ 1.2 - RST Reset" started.
+00:00:00.605100 ; TestStep       ; Information ; Sending: *RST
+00:00:01.390788 ; PSU            ; Debug       ; SCPI >> *RST;*OPC? [785 ms]
+00:00:01.390807 ; PSU            ; Debug       ; SCPI << 1 
+00:00:01.391077 ; TestPlan       ; Information ; "1 - Instrument Identity \ 1.2 - RST Reset" completed with verdict 'Pass'. [786 ms]
+00:00:01.391298 ; TestPlan       ; Information ; "1 - Instrument Identity \ 1.3 - CLS Clear Status" started.
+00:00:01.391640 ; TestStep       ; Information ; Sending: *CLS
+00:00:01.435341 ; PSU            ; Debug       ; SCPI >> *CLS;*OPC? [43.6 ms]
+00:00:01.435347 ; PSU            ; Debug       ; SCPI << 1 
+00:00:01.435487 ; TestPlan       ; Information ; "1 - Instrument Identity \ 1.3 - CLS Clear Status" completed with verdict 'Pass'. [44.1 ms]
+00:00:01.435612 ; TestPlan       ; Information ; "1 - Instrument Identity \ 1.4 - SYST ERR After Reset" started.
+00:00:01.494180 ; PSU            ; Debug       ; SCPI >> SYST:ERR? [58.5 ms]
+00:00:01.494185 ; PSU            ; Debug       ; SCPI << +0,"No error" 
+00:00:01.494197 ; TestStep       ; Information ; Query: SYST:ERR? -> '+0,"No error"'
+00:00:01.494206 ; TestStep       ; Information ; [1.4 - SYST ERR After Reset] System Error = '+0,"No error"' | Expected '+0' | Pass
+00:00:01.494794 ; TestPlan       ; Information ; "1 - Instrument Identity \ 1.4 - SYST ERR After Reset" completed with verdict 'Pass'. [59.1 ms]
+00:00:01.495328 ; TestPlan       ; Information ; "1 - Instrument Identity" completed with verdict 'Pass'. [996 ms]
+00:00:01.495409 ; TestPlan       ; Information ; "2 - Output Control" started.
+00:00:01.495529 ; TestPlan       ; Information ; "2 - Output Control \ 2.1 - Output OFF Baseline" started.
+00:00:01.495931 ; TestStep       ; Information ; Output → Disable
+00:00:01.541512 ; PSU            ; Debug       ; SCPI >> OUTP OFF;*OPC? [45.5 ms]
+00:00:01.541517 ; PSU            ; Debug       ; SCPI << 1 
+00:00:01.726886 ; PSU            ; Debug       ; SCPI >> OUTP? [35.2 ms]
+00:00:01.726897 ; PSU            ; Debug       ; SCPI << 0 
+00:00:01.727283 ; TestStep       ; Information ; [2.1 - Output OFF Baseline] OutputState = '0' | Expected '0' | Pass
+00:00:01.727507 ; TestPlan       ; Information ; "2 - Output Control \ 2.1 - Output OFF Baseline" completed with verdict 'Pass'. [231 ms]
+00:00:01.727595 ; TestPlan       ; Information ; "2 - Output Control \ 2.2 - Output ON Verify" started.
+00:00:01.727686 ; TestStep       ; Information ; Output → Enable
+00:00:01.817155 ; PSU            ; Debug       ; SCPI >> OUTP ON;*OPC? [89.4 ms]
+00:00:01.817161 ; PSU            ; Debug       ; SCPI << 1 
+00:00:02.002829 ; PSU            ; Debug       ; SCPI >> OUTP? [35.5 ms]
+00:00:02.002835 ; PSU            ; Debug       ; SCPI << 1 
+00:00:02.002849 ; TestStep       ; Information ; [2.2 - Output ON Verify] OutputState = '1' | Expected '1' | Pass
+00:00:02.003181 ; TestPlan       ; Information ; "2 - Output Control \ 2.2 - Output ON Verify" completed with verdict 'Pass'. [275 ms]
+00:00:02.003274 ; TestPlan       ; Information ; "2 - Output Control \ 2.3 - Output OFF Before Programming" started.
+00:00:02.003445 ; TestStep       ; Information ; Output → Disable
+00:00:02.057991 ; PSU            ; Debug       ; SCPI >> OUTP OFF;*OPC? [54.5 ms]
+00:00:02.058001 ; PSU            ; Debug       ; SCPI << 1 
+00:00:02.244611 ; PSU            ; Debug       ; SCPI >> OUTP? [35.7 ms]
+00:00:02.244619 ; PSU            ; Debug       ; SCPI << 0 
+00:00:02.244646 ; TestStep       ; Information ; [2.3 - Output OFF Before Programming] OutputState = '0' | Expected '0' | Pass
+00:00:02.244810 ; TestPlan       ; Information ; "2 - Output Control \ 2.3 - Output OFF Before Programming" completed with verdict 'Pass'. [241 ms]
+00:00:02.244869 ; TestPlan       ; Information ; "2 - Output Control" completed with verdict 'Pass'. [749 ms]
+00:00:02.244928 ; TestPlan       ; Information ; "3 - P8V Range Tests" started.
+00:00:02.245068 ; TestPlan       ; Information ; "3 - P8V Range Tests \ 3.1 - Set P8V / 5.0V / 4.0A" started.
+00:00:02.322682 ; PSU            ; Debug       ; SCPI >> VOLT:RANG P8V;*OPC? [76.5 ms]
+00:00:02.322686 ; PSU            ; Debug       ; SCPI << 1 
+00:00:02.565405 ; PSU            ; Debug       ; SCPI >> VOLT:RANG? [42.6 ms]
+00:00:02.565414 ; PSU            ; Debug       ; SCPI << P8V 
+00:00:02.565463 ; PSU            ; Information ; Validation Passed for VOLT:RANG P8V
+00:00:02.612372 ; PSU            ; Debug       ; SCPI >> VOLT 5;*OPC? [46.7 ms]
+00:00:02.612376 ; PSU            ; Debug       ; SCPI << 1 
+00:00:02.872152 ; PSU            ; Debug       ; SCPI >> VOLT? [59.7 ms]
+00:00:02.872161 ; PSU            ; Debug       ; SCPI << +5.00000000E+00 
+00:00:02.872174 ; PSU            ; Information ; Validation Passed for VOLT 5
+00:00:02.917032 ; PSU            ; Debug       ; SCPI >> CURR 4;*OPC? [44.6 ms]
+00:00:02.917039 ; PSU            ; Debug       ; SCPI << 1 
+00:00:03.177777 ; PSU            ; Debug       ; SCPI >> CURR? [59.8 ms]
+00:00:03.177789 ; PSU            ; Debug       ; SCPI << +4.00000000E+00 
+00:00:03.177802 ; PSU            ; Information ; Validation Passed for CURR 4
+00:00:03.177918 ; TestPlan       ; Information ; "3 - P8V Range Tests \ 3.1 - Set P8V / 5.0V / 4.0A" completed with verdict 'Pass'. [932 ms]
+00:00:03.178022 ; TestPlan       ; Information ; "3 - P8V Range Tests \ 3.2 - Output ON" started.
+00:00:03.178070 ; TestStep       ; Information ; Output → Enable
+00:00:03.230353 ; PSU            ; Debug       ; SCPI >> OUTP ON;*OPC? [52.2 ms]
+00:00:03.230358 ; PSU            ; Debug       ; SCPI << 1 
+00:00:03.416480 ; PSU            ; Debug       ; SCPI >> OUTP? [36.0 ms]
+00:00:03.416488 ; PSU            ; Debug       ; SCPI << 1 
+00:00:03.416501 ; TestStep       ; Information ; [3.2 - Output ON] OutputState = '1' | Expected '1' | Pass
+00:00:03.416821 ; TestPlan       ; Information ; "3 - P8V Range Tests \ 3.2 - Output ON" completed with verdict 'Pass'. [238 ms]
+00:00:03.416992 ; TestPlan       ; Information ; "3 - P8V Range Tests \ 3.3 - Settle 500ms" started.
+00:00:03.917342 ; TestPlan       ; Information ; "3 - P8V Range Tests \ 3.3 - Settle 500ms" completed. [500 ms]
+00:00:03.917639 ; TestPlan       ; Information ; "3 - P8V Range Tests \ 3.4 - Measure Voltage 5.0V ±1%" started.
+00:00:04.024764 ; PSU            ; Debug       ; SCPI >> MEAS:VOLT? [106 ms]
+00:00:04.024769 ; PSU            ; Debug       ; SCPI << +5.00075400E+00 
+00:00:04.025114 ; TestStep       ; Information ; [3.4 - Measure Voltage 5.0V ±1%] Voltage = 5.000754 (V) | Limits [4.95, 5.05] | Pass
+00:00:04.025306 ; TestPlan       ; Information ; "3 - P8V Range Tests \ 3.4 - Measure Voltage 5.0V ±1%" completed with verdict 'Pass'. [107 ms]
+00:00:04.025415 ; TestPlan       ; Information ; "3 - P8V Range Tests \ 3.5 - Measure Current No-Load" started.
+00:00:04.132761 ; PSU            ; Debug       ; SCPI >> MEAS:CURR? [107 ms]
+00:00:04.132767 ; PSU            ; Debug       ; SCPI << +6.70704600E-06 
+00:00:04.132795 ; TestStep       ; Information ; [3.5 - Measure Current No-Load] Current = 6.707046E-06 (A) | Limits [0, 0.5] | Pass
+00:00:04.132948 ; TestPlan       ; Information ; "3 - P8V Range Tests \ 3.5 - Measure Current No-Load" completed with verdict 'Pass'. [107 ms]
+00:00:04.133047 ; TestPlan       ; Information ; "3 - P8V Range Tests \ 3.6 - Output OFF" started.
+00:00:04.133093 ; TestStep       ; Information ; Output → Disable
+00:00:04.187173 ; PSU            ; Debug       ; SCPI >> OUTP OFF;*OPC? [54.0 ms]
+00:00:04.187177 ; PSU            ; Debug       ; SCPI << 1 
+00:00:04.187269 ; TestPlan       ; Information ; "3 - P8V Range Tests \ 3.6 - Output OFF" completed with verdict 'Pass'. [54.1 ms]
+00:00:04.187316 ; TestPlan       ; Information ; "3 - P8V Range Tests" completed with verdict 'Pass'. [1.94 s]
+00:00:04.187370 ; TestPlan       ; Information ; "4 - OVP Tests P8V" started.
+00:00:04.187539 ; TestPlan       ; Information ; "4 - OVP Tests P8V \ 4.1 - OVP Enable Level 7.0V" started.
+00:00:04.188079 ; TestStep       ; Information ; OVP State -> Enable
+00:00:04.247544 ; PSU            ; Debug       ; SCPI >> VOLT:PROT:STAT ON;*OPC? [59.4 ms]
+00:00:04.247549 ; PSU            ; Debug       ; SCPI << 1 
+00:00:04.299056 ; PSU            ; Debug       ; SCPI >> VOLT:PROT 7;*OPC? [51.2 ms]
+00:00:04.299060 ; PSU            ; Debug       ; SCPI << 1 
+00:00:04.566251 ; PSU            ; Debug       ; SCPI >> VOLT:PROT? [66.7 ms]
+00:00:04.566259 ; PSU            ; Debug       ; SCPI << +7.00000000E+00 
+00:00:04.566271 ; PSU            ; Information ; Validation Passed for VOLT:PROT 7
+00:00:04.566512 ; TestPlan       ; Information ; "4 - OVP Tests P8V \ 4.1 - OVP Enable Level 7.0V" completed with verdict 'Pass'. [378 ms]
+00:00:04.566598 ; TestPlan       ; Information ; "4 - OVP Tests P8V \ 4.2 - OVP State ON Verify" started.
+00:00:04.616165 ; PSU            ; Debug       ; SCPI >> VOLT:PROT:STAT? [49.5 ms]
+00:00:04.616169 ; PSU            ; Debug       ; SCPI << 1 
+00:00:04.616179 ; TestStep       ; Information ; Query: VOLT:PROT:STAT? -> '1'
+00:00:04.616189 ; TestStep       ; Information ; [4.2 - OVP State ON Verify] OVP State = '1' | Expected '1' | Pass
+00:00:04.616322 ; TestPlan       ; Information ; "4 - OVP Tests P8V \ 4.2 - OVP State ON Verify" completed with verdict 'Pass'. [49.6 ms]
+00:00:04.616410 ; TestPlan       ; Information ; "4 - OVP Tests P8V \ 4.3 - OVP Not Tripped" started.
+00:00:04.666150 ; PSU            ; Debug       ; SCPI >> VOLT:PROT:TRIP? [49.6 ms]
+00:00:04.666157 ; PSU            ; Debug       ; SCPI << 0 
+00:00:04.666168 ; TestStep       ; Information ; Query: VOLT:PROT:TRIP? -> '0'
+00:00:04.666178 ; TestStep       ; Information ; [4.3 - OVP Not Tripped] OVP Trip = '0' | Expected '0' | Pass
+00:00:04.666307 ; TestPlan       ; Information ; "4 - OVP Tests P8V \ 4.3 - OVP Not Tripped" completed with verdict 'Pass'. [49.8 ms]
+00:00:04.666396 ; TestPlan       ; Information ; "4 - OVP Tests P8V \ 4.4 - OVP Disable" started.
+00:00:04.666513 ; TestStep       ; Information ; OVP State -> Disable
+00:00:04.725908 ; PSU            ; Debug       ; SCPI >> VOLT:PROT:STAT OFF;*OPC? [59.3 ms]
+00:00:04.725913 ; PSU            ; Debug       ; SCPI << 1 
+00:00:04.726035 ; TestPlan       ; Information ; "4 - OVP Tests P8V \ 4.4 - OVP Disable" completed with verdict 'Pass'. [59.5 ms]
+00:00:04.726146 ; TestPlan       ; Information ; "4 - OVP Tests P8V \ 4.5 - OVP Clear Latch" started.
+00:00:04.726193 ; TestStep       ; Information ; Sending: VOLT:PROT:CLE
+00:00:04.778555 ; PSU            ; Debug       ; SCPI >> VOLT:PROT:CLE;*OPC? [52.2 ms]
+00:00:04.778560 ; PSU            ; Debug       ; SCPI << 1 
+00:00:04.778667 ; TestPlan       ; Information ; "4 - OVP Tests P8V \ 4.5 - OVP Clear Latch" completed with verdict 'Pass'. [52.4 ms]
+00:00:04.778724 ; TestPlan       ; Information ; "4 - OVP Tests P8V" completed with verdict 'Pass'. [591 ms]
+00:00:04.778784 ; TestPlan       ; Information ; "5 - P20V Range Tests" started.
+00:00:04.778843 ; TestPlan       ; Information ; "5 - P20V Range Tests \ 5.1 - Set P20V / 15.0V / 2.0A" started.
+00:00:04.860798 ; PSU            ; Debug       ; SCPI >> VOLT:RANG P20V;*OPC? [81.9 ms]
+00:00:04.860804 ; PSU            ; Debug       ; SCPI << 1 
+00:00:05.106676 ; PSU            ; Debug       ; SCPI >> VOLT:RANG? [45.8 ms]
+00:00:05.106685 ; PSU            ; Debug       ; SCPI << P20V 
+00:00:05.106714 ; PSU            ; Information ; Validation Passed for VOLT:RANG P20V
+00:00:05.152357 ; PSU            ; Debug       ; SCPI >> VOLT 15;*OPC? [45.5 ms]
+00:00:05.152364 ; PSU            ; Debug       ; SCPI << 1 
+00:00:05.412345 ; PSU            ; Debug       ; SCPI >> VOLT? [59.9 ms]
+00:00:05.412354 ; PSU            ; Debug       ; SCPI << +1.50000000E+01 
+00:00:05.412367 ; PSU            ; Information ; Validation Passed for VOLT 15
+00:00:05.456300 ; PSU            ; Debug       ; SCPI >> CURR 2;*OPC? [43.9 ms]
+00:00:05.456307 ; PSU            ; Debug       ; SCPI << 1 
+00:00:05.715686 ; PSU            ; Debug       ; SCPI >> CURR? [59.3 ms]
+00:00:05.715696 ; PSU            ; Debug       ; SCPI << +2.00000000E+00 
+00:00:05.715708 ; PSU            ; Information ; Validation Passed for CURR 2
+00:00:05.715802 ; TestPlan       ; Information ; "5 - P20V Range Tests \ 5.1 - Set P20V / 15.0V / 2.0A" completed with verdict 'Pass'. [936 ms]
+00:00:05.715899 ; TestPlan       ; Information ; "5 - P20V Range Tests \ 5.2 - OVP Enable Level 18.0V" started.
+00:00:05.715933 ; TestStep       ; Information ; OVP State -> Enable
+00:00:05.771970 ; PSU            ; Debug       ; SCPI >> VOLT:PROT:STAT ON;*OPC? [56.0 ms]
+00:00:05.771985 ; PSU            ; Debug       ; SCPI << 1 
+00:00:05.823901 ; PSU            ; Debug       ; SCPI >> VOLT:PROT 18;*OPC? [51.8 ms]
+00:00:05.823905 ; PSU            ; Debug       ; SCPI << 1 
+00:00:06.090604 ; PSU            ; Debug       ; SCPI >> VOLT:PROT? [66.1 ms]
+00:00:06.090613 ; PSU            ; Debug       ; SCPI << +1.80000000E+01 
+00:00:06.090632 ; PSU            ; Information ; Validation Passed for VOLT:PROT 18
+00:00:06.090734 ; TestPlan       ; Information ; "5 - P20V Range Tests \ 5.2 - OVP Enable Level 18.0V" completed with verdict 'Pass'. [374 ms]
+00:00:06.090833 ; TestPlan       ; Information ; "5 - P20V Range Tests \ 5.3 - Output ON" started.
+00:00:06.090866 ; TestStep       ; Information ; Output → Enable
+00:00:06.145385 ; PSU            ; Debug       ; SCPI >> OUTP ON;*OPC? [54.5 ms]
+00:00:06.145389 ; PSU            ; Debug       ; SCPI << 1 
+00:00:06.331346 ; PSU            ; Debug       ; SCPI >> OUTP? [35.7 ms]
+00:00:06.331364 ; PSU            ; Debug       ; SCPI << 1 
+00:00:06.331380 ; TestStep       ; Information ; [5.3 - Output ON] OutputState = '1' | Expected '1' | Pass
+00:00:06.331563 ; TestPlan       ; Information ; "5 - P20V Range Tests \ 5.3 - Output ON" completed with verdict 'Pass'. [240 ms]
+00:00:06.331646 ; TestPlan       ; Information ; "5 - P20V Range Tests \ 5.4 - Settle 500ms" started.
+00:00:06.831884 ; TestPlan       ; Information ; "5 - P20V Range Tests \ 5.4 - Settle 500ms" completed. [500 ms]
+00:00:06.831973 ; TestPlan       ; Information ; "5 - P20V Range Tests \ 5.5 - Measure Voltage 15.0V ±1%" started.
+00:00:06.937688 ; PSU            ; Debug       ; SCPI >> MEAS:VOLT? [105 ms]
+00:00:06.937690 ; PSU            ; Debug       ; SCPI << +1.50048400E+01 
+00:00:06.937707 ; TestStep       ; Information ; [5.5 - Measure Voltage 15.0V ±1%] Voltage = 15.00484 (V) | Limits [14.85, 15.15] | Pass
+00:00:06.937817 ; TestPlan       ; Information ; "5 - P20V Range Tests \ 5.5 - Measure Voltage 15.0V ±1%" completed with verdict 'Pass'. [105 ms]
+00:00:06.937888 ; TestPlan       ; Information ; "5 - P20V Range Tests \ 5.6 - Measure Current No-Load" started.
+00:00:07.044560 ; PSU            ; Debug       ; SCPI >> MEAS:CURR? [106 ms]
+00:00:07.044565 ; PSU            ; Debug       ; SCPI << +1.93045800E-04 
+00:00:07.044594 ; TestStep       ; Information ; [5.6 - Measure Current No-Load] Current = 0.0001930458 (A) | Limits [0, 0.5] | Pass
+00:00:07.044740 ; TestPlan       ; Information ; "5 - P20V Range Tests \ 5.6 - Measure Current No-Load" completed with verdict 'Pass'. [106 ms]
+00:00:07.044856 ; TestPlan       ; Information ; "5 - P20V Range Tests \ 5.7 - Output OFF" started.
+00:00:07.044896 ; TestStep       ; Information ; Output → Disable
+00:00:07.102523 ; PSU            ; Debug       ; SCPI >> OUTP OFF;*OPC? [57.5 ms]
+00:00:07.102526 ; PSU            ; Debug       ; SCPI << 1 
+00:00:07.102627 ; TestPlan       ; Information ; "5 - P20V Range Tests \ 5.7 - Output OFF" completed with verdict 'Pass'. [57.7 ms]
+00:00:07.102676 ; TestPlan       ; Information ; "5 - P20V Range Tests" completed with verdict 'Pass'. [2.32 s]
+00:00:07.102734 ; TestPlan       ; Information ; "6 - Display Commands" started.
+00:00:07.102788 ; TestPlan       ; Information ; "6 - Display Commands \ 6.1 - Display ON" started.
+00:00:07.102821 ; TestStep       ; Information ; Sending: DISP:STAT ON
+00:00:07.181248 ; PSU            ; Debug       ; SCPI >> DISP:STAT ON;*OPC? [78.4 ms]
+00:00:07.181252 ; PSU            ; Debug       ; SCPI << 1 
+00:00:07.181379 ; TestPlan       ; Information ; "6 - Display Commands \ 6.1 - Display ON" completed with verdict 'Pass'. [78.5 ms]
+00:00:07.181495 ; TestPlan       ; Information ; "6 - Display Commands \ 6.2 - Set Display Text Validate" started.
+00:00:07.182009 ; TestStep       ; Information ; Sending: DISP:TEXT "PSU TEST"
+00:00:07.243154 ; PSU            ; Debug       ; SCPI >> DISP:TEXT "PSU TEST";*OPC? [61.0 ms]
+00:00:07.243158 ; PSU            ; Debug       ; SCPI << 1 
+00:00:07.280036 ; PSU            ; Debug       ; SCPI >> DISP:TEXT:DATA? [36.8 ms]
+00:00:07.280039 ; PSU            ; Debug       ; SCPI << "PSU TEST" 
+00:00:07.280180 ; TestStep       ; Information ; VERDICT PASS: 'DISP:TEXT:DATA?' returned '"PSU TEST"'
+00:00:07.280185 ; TestStep       ; Information ; [6.2 - Set Display Text Validate] Set Display Text = '"PSU TEST"' | Expected '"PSU TEST"' | Pass
+00:00:07.280334 ; TestPlan       ; Information ; "6 - Display Commands \ 6.2 - Set Display Text Validate" completed with verdict 'Pass'. [98.8 ms]
+00:00:07.280408 ; TestPlan       ; Information ; "6 - Display Commands \ 6.3 - Display Text Clear" started.
+00:00:07.280441 ; TestStep       ; Information ; Sending: DISP:TEXT:CLE
+00:00:07.357935 ; PSU            ; Debug       ; SCPI >> DISP:TEXT:CLE;*OPC? [77.4 ms]
+00:00:07.357940 ; PSU            ; Debug       ; SCPI << 1 
+00:00:07.358052 ; TestPlan       ; Information ; "6 - Display Commands \ 6.3 - Display Text Clear" completed with verdict 'Pass'. [77.6 ms]
+00:00:07.358140 ; TestPlan       ; Information ; "6 - Display Commands \ 6.4 - Display OFF" started.
+00:00:07.358187 ; TestStep       ; Information ; Sending: DISP:STAT OFF
+00:00:07.388794 ; PSU            ; Debug       ; SCPI >> DISP:STAT OFF;*OPC? [30.5 ms]
+00:00:07.388797 ; PSU            ; Debug       ; SCPI << 1 
+00:00:07.388966 ; TestPlan       ; Information ; "6 - Display Commands \ 6.4 - Display OFF" completed with verdict 'Pass'. [30.7 ms]
+00:00:07.389085 ; TestPlan       ; Information ; "6 - Display Commands \ 6.5 - Display ON Restore" started.
+00:00:07.389121 ; TestStep       ; Information ; Sending: DISP:STAT ON
+00:00:07.466144 ; PSU            ; Debug       ; SCPI >> DISP:STAT ON;*OPC? [77.0 ms]
+00:00:07.466147 ; PSU            ; Debug       ; SCPI << 1 
+00:00:07.466240 ; TestPlan       ; Information ; "6 - Display Commands \ 6.5 - Display ON Restore" completed with verdict 'Pass'. [77.1 ms]
+00:00:07.466326 ; TestPlan       ; Information ; "6 - Display Commands" completed with verdict 'Pass'. [363 ms]
+00:00:07.466403 ; TestPlan       ; Information ; "7 - Status Registers and Self-Test" started.
+00:00:07.466455 ; TestPlan       ; Information ; "7 - Status Registers and Self-Test \ 7.1 - Condition Register Log" started.
+00:00:07.517132 ; PSU            ; Debug       ; SCPI >> STAT:QUES:COND? [50.6 ms]
+00:00:07.517135 ; PSU            ; Debug       ; SCPI << +0 
+00:00:07.517143 ; TestStep       ; Information ; Query: STAT:QUES:COND? -> '+0'
+00:00:07.517229 ; TestPlan       ; Information ; "7 - Status Registers and Self-Test \ 7.1 - Condition Register Log" completed with verdict 'Pass'. [50.7 ms]
+00:00:07.517320 ; TestPlan       ; Information ; "7 - Status Registers and Self-Test \ 7.2 - ESR Expect 0" started.
+00:00:07.557171 ; PSU            ; Debug       ; SCPI >> *ESR? [39.7 ms]
+00:00:07.557175 ; PSU            ; Debug       ; SCPI << +0 
+00:00:07.557184 ; TestStep       ; Information ; Query: *ESR? -> '+0'
+00:00:07.557193 ; TestStep       ; Information ; [7.2 - ESR Expect 0] *ESR? = '+0' | Expected '0' | Pass
+00:00:07.557327 ; TestPlan       ; Information ; "7 - Status Registers and Self-Test \ 7.2 - ESR Expect 0" completed with verdict 'Pass'. [39.9 ms]
+00:00:07.557402 ; TestPlan       ; Information ; "7 - Status Registers and Self-Test \ 7.3 - STB Log" started.
+00:00:07.597858 ; PSU            ; Debug       ; SCPI >> *STB? [40.3 ms]
+00:00:07.597861 ; PSU            ; Debug       ; SCPI << +0 
+00:00:07.597870 ; TestStep       ; Information ; Query: *STB? -> '+0'
+00:00:07.597973 ; TestPlan       ; Information ; "7 - Status Registers and Self-Test \ 7.3 - STB Log" completed with verdict 'Pass'. [40.5 ms]
+00:00:07.598060 ; TestPlan       ; Information ; "7 - Status Registers and Self-Test \ 7.4 - OPC Expect 1" started.
+00:00:07.634988 ; PSU            ; Debug       ; SCPI >> *OPC? [36.8 ms]
+00:00:07.634991 ; PSU            ; Debug       ; SCPI << 1 
+00:00:07.634999 ; TestStep       ; Information ; Query: *OPC? -> '1'
+00:00:07.635008 ; TestStep       ; Information ; [7.4 - OPC Expect 1] *OPC? = '1' | Expected '1' | Pass
+00:00:07.635131 ; TestPlan       ; Information ; "7 - Status Registers and Self-Test \ 7.4 - OPC Expect 1" completed with verdict 'Pass'. [37.0 ms]
+00:00:07.635219 ; TestPlan       ; Information ; "7 - Status Registers and Self-Test \ 7.5 - Self-Test Expect 0" started.
+00:00:09.108257 ; PSU            ; Debug       ; SCPI >> *TST? [1.47 s]
+00:00:09.108265 ; PSU            ; Debug       ; SCPI << +0 
+00:00:09.108275 ; TestStep       ; Information ; Query: *TST? -> '+0'
+00:00:09.108284 ; TestStep       ; Information ; [7.5 - Self-Test Expect 0] *TST? = '+0' | Expected '0' | Pass
+00:00:09.108426 ; TestPlan       ; Information ; "7 - Status Registers and Self-Test \ 7.5 - Self-Test Expect 0" completed with verdict 'Pass'. [1.47 s]
+00:00:09.108514 ; TestPlan       ; Information ; "7 - Status Registers and Self-Test \ 7.6 - SYST ERR Final Check" started.
+00:00:09.168004 ; PSU            ; Debug       ; SCPI >> SYST:ERR? [59.3 ms]
+00:00:09.168006 ; PSU            ; Debug       ; SCPI << +0,"No error" 
+00:00:09.168012 ; TestStep       ; Information ; Query: SYST:ERR? -> '+0,"No error"'
+00:00:09.168020 ; TestStep       ; Information ; [7.6 - SYST ERR Final Check] System Error = '+0,"No error"' | Expected '+0' | Pass
+00:00:09.168123 ; TestPlan       ; Information ; "7 - Status Registers and Self-Test \ 7.6 - SYST ERR Final Check" completed with verdict 'Pass'. [59.5 ms]
+00:00:09.168186 ; TestPlan       ; Information ; "7 - Status Registers and Self-Test" completed with verdict 'Pass'. [1.70 s]
+00:00:09.168232 ; TestPlan       ; Information ; "8 - OVP Trip Verification" started.
+00:00:09.168285 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.1 - Set 5.0V (P8V range)" started.
+00:00:09.907323 ; PSU            ; Debug       ; SCPI >> VOLT:RANG P8V;*OPC? [738 ms]
+00:00:09.907331 ; PSU            ; Debug       ; SCPI << 1 
+00:00:10.152249 ; PSU            ; Debug       ; SCPI >> VOLT:RANG? [44.5 ms]
+00:00:10.152256 ; PSU            ; Debug       ; SCPI << P8V 
+00:00:10.152274 ; PSU            ; Information ; Validation Passed for VOLT:RANG P8V
+00:00:10.199196 ; PSU            ; Debug       ; SCPI >> VOLT 5;*OPC? [46.9 ms]
+00:00:10.199199 ; PSU            ; Debug       ; SCPI << 1 
+00:00:10.459838 ; PSU            ; Debug       ; SCPI >> VOLT? [60.5 ms]
+00:00:10.459846 ; PSU            ; Debug       ; SCPI << +5.00000000E+00 
+00:00:10.459862 ; PSU            ; Information ; Validation Passed for VOLT 5
+00:00:10.503847 ; PSU            ; Debug       ; SCPI >> CURR 1;*OPC? [43.9 ms]
+00:00:10.503851 ; PSU            ; Debug       ; SCPI << 1 
+00:00:10.764349 ; PSU            ; Debug       ; SCPI >> CURR? [59.6 ms]
+00:00:10.764355 ; PSU            ; Debug       ; SCPI << +1.00000000E+00 
+00:00:10.764365 ; PSU            ; Information ; Validation Passed for CURR 1
+00:00:10.764442 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.1 - Set 5.0V (P8V range)" completed with verdict 'Pass'. [1.59 s]
+00:00:10.764520 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.2 - Set OVP 3.0V (below Vset to force trip)" started.
+00:00:10.764550 ; TestStep       ; Information ; OVP State -> Enable
+00:00:10.820536 ; PSU            ; Debug       ; SCPI >> VOLT:PROT:STAT ON;*OPC? [55.9 ms]
+00:00:10.820563 ; PSU            ; Debug       ; SCPI << 1 
+00:00:10.871288 ; PSU            ; Debug       ; SCPI >> VOLT:PROT 3;*OPC? [50.6 ms]
+00:00:10.871290 ; PSU            ; Debug       ; SCPI << 1 
+00:00:11.136022 ; PSU            ; Debug       ; SCPI >> VOLT:PROT? [64.3 ms]
+00:00:11.136029 ; PSU            ; Debug       ; SCPI << +3.00000000E+00 
+00:00:11.136039 ; PSU            ; Information ; Validation Passed for VOLT:PROT 3
+00:00:11.136124 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.2 - Set OVP 3.0V (below Vset to force trip)" completed with verdict 'Pass'. [371 ms]
+00:00:11.136257 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.3 - Output ON (expect OVP trip)" started.
+00:00:11.136285 ; TestStep       ; Information ; Output → Enable
+00:00:11.189132 ; PSU            ; Debug       ; SCPI >> OUTP ON;*OPC? [52.8 ms]
+00:00:11.189135 ; PSU            ; Debug       ; SCPI << 1 
+00:00:11.189224 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.3 - Output ON (expect OVP trip)" completed with verdict 'Pass'. [52.9 ms]
+00:00:11.189308 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.4 - Settle 300ms" started.
+00:00:11.489414 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.4 - Settle 300ms" completed. [300 ms]
+00:00:11.489503 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.5 - Verify OVP Tripped (expect 1)" started.
+00:00:11.538362 ; PSU            ; Debug       ; SCPI >> VOLT:PROT:TRIP? [48.7 ms]
+00:00:11.538366 ; PSU            ; Debug       ; SCPI << 1 
+00:00:11.538375 ; TestStep       ; Information ; Query: VOLT:PROT:TRIP? -> '1'
+00:00:11.538384 ; TestStep       ; Information ; [8.5 - Verify OVP Tripped (expect 1)] OVP Trip = '1' | Expected '1' | Pass
+00:00:11.538520 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.5 - Verify OVP Tripped (expect 1)" completed with verdict 'Pass'. [48.9 ms]
+00:00:11.538603 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.6 - Set OVP 7.0V (over Vset to remove overvoltage)" started.
+00:00:11.538636 ; TestStep       ; Information ; OVP State -> Enable
+00:00:11.596703 ; PSU            ; Debug       ; SCPI >> VOLT:PROT:STAT ON;*OPC? [58.0 ms]
+00:00:11.596706 ; PSU            ; Debug       ; SCPI << 1 
+00:00:11.646647 ; PSU            ; Debug       ; SCPI >> VOLT:PROT 7;*OPC? [49.9 ms]
+00:00:11.646650 ; PSU            ; Debug       ; SCPI << 1 
+00:00:11.912346 ; PSU            ; Debug       ; SCPI >> VOLT:PROT? [65.4 ms]
+00:00:11.912353 ; PSU            ; Debug       ; SCPI << +7.00000000E+00 
+00:00:11.912363 ; PSU            ; Information ; Validation Passed for VOLT:PROT 7
+00:00:11.912442 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.6 - Set OVP 7.0V (over Vset to remove overvoltage)" completed with verdict 'Pass'. [373 ms]
+00:00:11.912507 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.7 - OVP Clear Latch" started.
+00:00:11.912537 ; TestStep       ; Information ; Sending: VOLT:PROT:CLE
+00:00:12.078774 ; PSU            ; Debug       ; SCPI >> VOLT:PROT:CLE;*OPC? [166 ms]
+00:00:12.078784 ; PSU            ; Debug       ; SCPI << 1 
+00:00:12.078888 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.7 - OVP Clear Latch" completed with verdict 'Pass'. [166 ms]
+00:00:12.078964 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.8 - Verify Latch Cleared (expect 0)" started.
+00:00:12.126910 ; PSU            ; Debug       ; SCPI >> VOLT:PROT:TRIP? [47.8 ms]
+00:00:12.126912 ; PSU            ; Debug       ; SCPI << 0 
+00:00:12.126921 ; TestStep       ; Information ; Query: VOLT:PROT:TRIP? -> '0'
+00:00:12.126930 ; TestStep       ; Information ; [8.8 - Verify Latch Cleared (expect 0)] OVP Trip = '0' | Expected '0' | Pass
+00:00:12.127056 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.8 - Verify Latch Cleared (expect 0)" completed with verdict 'Pass'. [48.0 ms]
+00:00:12.127139 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.9 - Restore OVP 7.0V Safe Level" started.
+00:00:12.127171 ; TestStep       ; Information ; OVP State -> Enable
+00:00:12.184912 ; PSU            ; Debug       ; SCPI >> VOLT:PROT:STAT ON;*OPC? [57.7 ms]
+00:00:12.184916 ; PSU            ; Debug       ; SCPI << 1 
+00:00:12.236901 ; PSU            ; Debug       ; SCPI >> VOLT:PROT 7;*OPC? [51.9 ms]
+00:00:12.236904 ; PSU            ; Debug       ; SCPI << 1 
+00:00:12.502732 ; PSU            ; Debug       ; SCPI >> VOLT:PROT? [65.7 ms]
+00:00:12.502739 ; PSU            ; Debug       ; SCPI << +7.00000000E+00 
+00:00:12.502750 ; PSU            ; Information ; Validation Passed for VOLT:PROT 7
+00:00:12.502837 ; TestPlan       ; Information ; "8 - OVP Trip Verification \ 8.9 - Restore OVP 7.0V Safe Level" completed with verdict 'Pass'. [375 ms]
+00:00:12.502893 ; TestPlan       ; Information ; "8 - OVP Trip Verification" completed with verdict 'Pass'. [3.33 s]
+00:00:12.502941 ; TestPlan       ; Information ; "9 - Cleanup" started.
+00:00:12.502979 ; TestPlan       ; Information ; "9 - Cleanup \ Check Error?" started.
+00:00:12.562631 ; PSU            ; Debug       ; SCPI >> SYST:ERR? [59.6 ms]
+00:00:12.562635 ; PSU            ; Debug       ; SCPI << +0,"No error" 
+00:00:12.562650 ; TestStep       ; Information ; Query: SYST:ERR? -> '+0,"No error"'
+00:00:12.562660 ; TestStep       ; Information ; [Check Error?] System Error = '+0,"No error"' | Expected 'No error' | Pass
+00:00:12.562777 ; TestPlan       ; Information ; "9 - Cleanup \ Check Error?" completed with verdict 'Pass'. [59.7 ms]
+00:00:12.562835 ; TestPlan       ; Information ; "9 - Cleanup \ 9.1 - Reset Safe State" started.
+00:00:12.562866 ; TestStep       ; Information ; Sending: *RST
+00:00:13.355846 ; PSU            ; Debug       ; SCPI >> *RST;*OPC? [792 ms]
+00:00:13.355853 ; PSU            ; Debug       ; SCPI << 1 
+00:00:13.355958 ; TestPlan       ; Information ; "9 - Cleanup \ 9.1 - Reset Safe State" completed with verdict 'Pass'. [793 ms]
+00:00:13.356009 ; TestPlan       ; Information ; "9 - Cleanup" completed with verdict 'Pass'. [853 ms]
+00:00:13.356037 ; TestPlan       ; Debug       ; Test step runs finished. [12.8 s]
+00:00:13.364514 ; Summary        ; Information ; -------- Summary of test plan started 11/10/2026 16:29:21 --------
+00:00:13.365362 ; Summary        ; Information ;  1 - Instrument Identity                             996 ms   Pass   
+00:00:13.365442 ; Summary        ; Information ;    1.1 - IDN Query                                   101 ms   Pass   
+00:00:13.365457 ; Summary        ; Information ;    1.2 - RST Reset                                   786 ms   Pass   
+00:00:13.365460 ; Summary        ; Information ;    1.3 - CLS Clear Status                           44.1 ms   Pass   
+00:00:13.365461 ; Summary        ; Information ;    1.4 - SYST ERR After Reset                       59.1 ms   Pass   
+00:00:13.365463 ; Summary        ; Information ;  2 - Output Control                                  749 ms   Pass   
+00:00:13.365465 ; Summary        ; Information ;    2.1 - Output OFF Baseline                         231 ms   Pass   
+00:00:13.365467 ; Summary        ; Information ;    2.2 - Output ON Verify                            275 ms   Pass   
+00:00:13.365468 ; Summary        ; Information ;    2.3 - Output OFF Before Programming               241 ms   Pass   
+00:00:13.365470 ; Summary        ; Information ;  3 - P8V Range Tests                                1.94 s    Pass   
+00:00:13.365472 ; Summary        ; Information ;    3.1 - Set P8V / 5.0V / 4.0A                       932 ms   Pass   
+00:00:13.365473 ; Summary        ; Information ;    3.2 - Output ON                                   238 ms   Pass   
+00:00:13.365475 ; Summary        ; Information ;    3.3 - Settle 500ms                                500 ms          
+00:00:13.365476 ; Summary        ; Information ;    3.4 - Measure Voltage 5.0V ±1%                    107 ms   Pass   
+00:00:13.365478 ; Summary        ; Information ;    3.5 - Measure Current No-Load                     107 ms   Pass   
+00:00:13.365479 ; Summary        ; Information ;    3.6 - Output OFF                                 54.1 ms   Pass   
+00:00:13.365480 ; Summary        ; Information ;  4 - OVP Tests P8V                                   591 ms   Pass   
+00:00:13.365483 ; Summary        ; Information ;    4.1 - OVP Enable Level 7.0V                       378 ms   Pass   
+00:00:13.365484 ; Summary        ; Information ;    4.2 - OVP State ON Verify                        49.6 ms   Pass   
+00:00:13.365486 ; Summary        ; Information ;    4.3 - OVP Not Tripped                            49.8 ms   Pass   
+00:00:13.365487 ; Summary        ; Information ;    4.4 - OVP Disable                                59.5 ms   Pass   
+00:00:13.365489 ; Summary        ; Information ;    4.5 - OVP Clear Latch                            52.4 ms   Pass   
+00:00:13.365491 ; Summary        ; Information ;  5 - P20V Range Tests                               2.32 s    Pass   
+00:00:13.365492 ; Summary        ; Information ;    5.1 - Set P20V / 15.0V / 2.0A                     936 ms   Pass   
+00:00:13.365494 ; Summary        ; Information ;    5.2 - OVP Enable Level 18.0V                      374 ms   Pass   
+00:00:13.365495 ; Summary        ; Information ;    5.3 - Output ON                                   240 ms   Pass   
+00:00:13.365497 ; Summary        ; Information ;    5.4 - Settle 500ms                                500 ms          
+00:00:13.365498 ; Summary        ; Information ;    5.5 - Measure Voltage 15.0V ±1%                   105 ms   Pass   
+00:00:13.365500 ; Summary        ; Information ;    5.6 - Measure Current No-Load                     106 ms   Pass   
+00:00:13.365501 ; Summary        ; Information ;    5.7 - Output OFF                                 57.7 ms   Pass   
+00:00:13.365502 ; Summary        ; Information ;  6 - Display Commands                                363 ms   Pass   
+00:00:13.365504 ; Summary        ; Information ;    6.1 - Display ON                                 78.5 ms   Pass   
+00:00:13.365506 ; Summary        ; Information ;    6.2 - Set Display Text Validate                  98.8 ms   Pass   
+00:00:13.365509 ; Summary        ; Information ;    6.3 - Display Text Clear                         77.6 ms   Pass   
+00:00:13.365511 ; Summary        ; Information ;    6.4 - Display OFF                                30.7 ms   Pass   
+00:00:13.365513 ; Summary        ; Information ;    6.5 - Display ON Restore                         77.1 ms   Pass   
+00:00:13.365515 ; Summary        ; Information ;  7 - Status Registers and Self-Test                 1.70 s    Pass   
+00:00:13.365516 ; Summary        ; Information ;    7.1 - Condition Register Log                     50.7 ms   Pass   
+00:00:13.365518 ; Summary        ; Information ;    7.2 - ESR Expect 0                               39.9 ms   Pass   
+00:00:13.365520 ; Summary        ; Information ;    7.3 - STB Log                                    40.5 ms   Pass   
+00:00:13.365522 ; Summary        ; Information ;    7.4 - OPC Expect 1                               37.0 ms   Pass   
+00:00:13.365525 ; Summary        ; Information ;    7.5 - Self-Test Expect 0                         1.47 s    Pass   
+00:00:13.365527 ; Summary        ; Information ;    7.6 - SYST ERR Final Check                       59.5 ms   Pass   
+00:00:13.365529 ; Summary        ; Information ;  8 - OVP Trip Verification                          3.33 s    Pass   
+00:00:13.365530 ; Summary        ; Information ;    8.1 - Set 5.0V (P8V range)                       1.59 s    Pass   
+00:00:13.365532 ; Summary        ; Information ;    8.2 - Set OVP 3.0V (below Vset to force trip)       371 ms   Pass   
+00:00:13.365534 ; Summary        ; Information ;    8.3 - Output ON (expect OVP trip)                52.9 ms   Pass   
+00:00:13.365535 ; Summary        ; Information ;    8.4 - Settle 300ms                                300 ms          
+00:00:13.365537 ; Summary        ; Information ;    8.5 - Verify OVP Tripped (expect 1)              48.9 ms   Pass   
+00:00:13.365538 ; Summary        ; Information ;    8.6 - Set OVP 7.0V (over Vset to remove overvoltage)       373 ms   Pass   
+00:00:13.365546 ; Summary        ; Information ;    8.7 - OVP Clear Latch                             166 ms   Pass   
+00:00:13.365549 ; Summary        ; Information ;    8.8 - Verify Latch Cleared (expect 0)            48.0 ms   Pass   
+00:00:13.365551 ; Summary        ; Information ;    8.9 - Restore OVP 7.0V Safe Level                 375 ms   Pass   
+00:00:13.365553 ; Summary        ; Information ;  9 - Cleanup                                         853 ms   Pass   
+00:00:13.365555 ; Summary        ; Information ;    Check Error?                                     59.7 ms   Pass   
+00:00:13.365556 ; Summary        ; Information ;    9.1 - Reset Safe State                            793 ms   Pass   
+00:00:13.365667 ; Summary        ; Information ; ------------------------------------------------------------------
+00:00:13.365673 ; Summary        ; Information ; --------- Test plan completed successfully in  13.3 s    ---------
