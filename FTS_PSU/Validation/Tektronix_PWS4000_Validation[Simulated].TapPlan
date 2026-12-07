@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <TestPlan type="OpenTap.TestPlan">
   <Steps>
+    <TestStep type="OpenTap.Plugins.BasicSteps.DialogStep" Id="979f3f48-2100-43b1-9741-baf4c154e69b">
+      <Message>
+        <Base64>VmFsaWRhdGlvbiBpcyBwZXJmb3JtZWQgd2l0aG91dCBhbnkgZml4dHVyZSBjb25uZWN0ZWQuIA0KSW1wb3J0IFBTVS5UYXBTZXR0aW5ncyBmcm9tIFZhbGlkYXRpb24gZm9sZGVyDQoNCklmIHlvdSB1c2UgRlRTX1NpbXVsYXRvciwgaW1wb3J0IEZUU19TSU0ueG1sIGZyb20gdGhlIFR1dG9yaWFsL1Rlc3RTZXF1ZW5jZSBmb2xkZXIuDQpXaXRoIEZUU19TaW11bGF0b3IsIFNlbGVjdCBEdXROb25lLnhtbCBpZiB1c2luZyBGVFMgU2ltdWxhdG9y</Base64>
+      </Message>
+      <Title>PSU Validation</Title>
+      <Buttons>OkCancel</Buttons>
+      <PositiveAnswer>Pass</PositiveAnswer>
+      <NegativeAnswer>Pass</NegativeAnswer>
+      <UseTimeout>false</UseTimeout>
+      <Timeout>5</Timeout>
+      <DefaultAnswer>NotSet</DefaultAnswer>
+      <ShowPicture>false</ShowPicture>
+      <PictureSource />
+      <PictureDescription />
+      <Name Metadata="Step Name">Dialog Validation PSU</Name>
+      <ChildTestSteps />
+    </TestStep>
     <TestStep type="OpenTap.Plugins.BasicSteps.SequenceStep" Id="5037ec4e-9fc7-45da-b8fe-e582e00945b8" OpenTap.Visibility="Visible">
       <Name Metadata="Step Name">1 - Instrument Identity</Name>
       <ChildTestSteps>
@@ -688,5 +705,6 @@
   </Steps>
   <Package.Dependencies>
     <Package Name="OpenTAP" Version="^9.32.3+026697de" />
+    <Package Name="FTS_PSU" Version="^1.0.0" />
   </Package.Dependencies>
 </TestPlan>

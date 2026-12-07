@@ -8,11 +8,11 @@ The plugin is not tied to any specific PSU model: a lightweight XML file, one pe
 
 ## Supported Instruments
 
-| Model | Interface | Voltage Ranges | Validation status |
+| Model | Interface | Voltage Ranges / Outputs | Validation status |
 |---|---|---|---|
 | Keysight / Agilent E3644A | GPIB / RS-232 | P8V, P20V | Verified |
-| Rigol DP821 | [interface] | CH1 60 V / 1 A, CH2 8 V / 10 A | Simulated |
-| Tektronix PWS4000 series (PWS4205 to PWS4721) | [interface] | [voltage ranges] | Simulated |
+| Rigol DP821 / DP821A | USB (USBTMC) / LAN / RS-232 / GPIB (depending on options) | 2 channels, no range selection: CH1 60 V / 1 A, CH2 8 V / 10 A | Simulated |
+| Tektronix PWS4000 series (PWS4205, PWS4305, PWS4323, PWS4602, PWS4721) | USB (USBTMC) / GPIB (TEK-USB-488 adapter) | 1 output, no range selection: 20 V / 5 A, 30 V / 5 A, 32 V / 3 A, 60 V / 2.5 A, 72 V / 1.2 A | Simulated |
 
 Adding support for a new model requires only a new XML definition file in `PsuModels/` — no C# code changes, no repository edits.
 
@@ -20,7 +20,7 @@ Adding support for a new model requires only a new XML definition file in `PsuMo
 
 ## Test Steps
 
-The plugin exposes six test steps in the **FTS_PSU** group within the OpenTAP Editor. A typical sequence starts with **PSU Set Output** to select the range, voltage and current limit, followed by **PSU Output Control** to enable the output, and **PSU Measure** to read back and validate the result.
+The plugin exposes six test steps in the **FTS_PSU** group within the OpenTAP Editor. A typical sequence starts with **PSU Set Output** to select the range, voltage and current limit, followed by **PSU Output Control** to enable the output, and **PSU Measure** to read back and validate the result. On multi-channel models (Rigol DP821), every step also offers a **Channel** drop-down.
 
 | Step Name | Description |
 |-----------|-------------|
@@ -30,6 +30,8 @@ The plugin exposes six test steps in the **FTS_PSU** group within the OpenTAP Ed
 | **PSU Protection** | Configures Over-Voltage Protection (OVP) and Over-Current Protection (OCP) — state and level can be set independently. |
 | **PSU Command** | Sends a SCPI command to the PSU. Supports predefined commands, custom commands, and parameterized commands with one or two value placeholders. An optional query-back validation can verify the instrument accepted the command. |
 | **PSU Query** | Sends a SCPI query to the PSU and returns the raw response. Optionally validates that the response matches an expected value and sets the step verdict. |
+
+> **Note:** OCP is not available on the Tektronix PWS4000 series. On this series, `VOLT:RANG` is a continuous Max Voltage limit and not a range selection.
 
 ### `PSU Command` — Input Modes
 
@@ -84,9 +86,9 @@ The package ships the validation plans and the bench settings they need. They ar
 
 | File | Purpose | Status |
 |---|---|---|
-| `Keysight_E3644A_Validation_[Verified].TapPlan` | Validation plan for the Keysight E3644A (9 sequences, 56 steps) | Verified |
-| `Rigol_DP821_Validation_[Simulated].TapPlan` | Validation plan for the Rigol DP821, both channels (13 sequences, 127 steps) | Simulated |
-| `Tektronix_PWS4000_Validation_[Simulated].TapPlan` | Validation plan for the Tektronix PWS4000 series (10 sequences, 70 steps) | Simulated |
+| `Keysight_E3644A_Validation__Verified_.TapPlan` | Validation plan for the Keysight E3644A (9 sequences, 56 steps) | Verified |
+| `Rigol_DP821_Validation__Simulated_.TapPlan` | Validation plan for the Rigol DP821, both channels (13 sequences, 127 steps) | Simulated |
+| `Tektronix_PWS4000_Validation_Simulated_.TapPlan` | Validation plan for the Tektronix PWS4000 series, valid for PWS4205 to PWS4721 (10 sequences, 70 steps) | Simulated |
 | `PSU.TapSettings` | Bench settings: the `PSU` instrument entry (VISA alias `Psu`, model `E3644A`) that the plans reference | — |
 
 ### Validation status
@@ -101,7 +103,7 @@ Each validation plan and each supported instrument has one of three statuses:
 
 The status is shown in the *Validation status* column of *Supported Instruments*, in the *Status* column above, and in the file name of each validation plan.
 
-> **Note:** The Rigol DP821 and the Tektronix PWS4000 series have been validated against the FTS Simulator only. Their XML definitions have been developed but have not yet been validated on the real instrument.
+> **Note:** The Rigol DP821 and the Tektronix PWS4000 series have been validated against the FTS Simulator only. Their XML definitions (`Rigol_DP821.xml`, `Tektronix_PWS4000.xml`) have been developed from the manufacturer programming guides but have not yet been validated on the real instrument.
 
 > **Note:** A physical or simulated PSU needs to be present to run the validation plan. With a simulated instrument, a **PASS** on each test step is not guaranteed.
 
@@ -125,7 +127,7 @@ If the instrument is not defined, or if its name differs from the one in the ben
 ### Using them
 
 1. Import `PSU.TapSettings` from the Bench Settings window (*Settings → Bench*, **Import**), or recreate the instrument there.
-2. In the instrument settings, check that the address matches the resource defined in Automation Explorer, or select the model of your own instrument (`E3644A` is preselected in the imported settings) and its resource.
+2. In the instrument settings, check that the address matches the resource defined in Automation Explorer, or select the model of your own instrument (`E3644A` is preselected in the imported settings; the other models are `DP821A`, `DP821`, `PWS4205`, `PWS4305`, `PWS4323`, `PWS4602` and `PWS4721`) and its resource.
 3. Load the validation plan in the OpenTAP Editor: select **File → Open** (or `Ctrl+O`), go to the `Packages/FTS_PSU/Validation/` folder of the OpenTAP installation, and open the plan matching your instrument, for example `Keysight_E3644A_Validation__Verified_.TapPlan`.
 4. Check that each step shows the PSU instrument without a warning icon. If a step shows a warning, the instrument was not found in the bench settings (see step 1).
 5. Click **Run** to start the plan and check that every step ends with a **PASS** verdict.

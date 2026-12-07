@@ -80,7 +80,14 @@ namespace FTS_PSU
         protected bool Validated(string setCommand, string validateQuery, string expectedValue)
         {
             WarnIfChannelMissing(setCommand);
-            return Psu.ScpiCommandValidated(setCommand, validateQuery, expectedValue, ChannelScpi);
+
+            bool ok = Psu.ScpiCommandValidated(setCommand, validateQuery, expectedValue, ChannelScpi);
+
+            // Escalate the step verdict on any validation failure
+            if (!ok)
+                UpgradeVerdict(Verdict.Fail);
+
+            return ok;
         }
 
         protected string Exec(string command, bool expectQuery = false)

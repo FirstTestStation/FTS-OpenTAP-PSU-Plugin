@@ -35,6 +35,9 @@
     <File Path="Packages/FTS_PSU/Validation/Logs/*.txt"
       SourcePath="Packages/FTS_PSU/Validation/Logs/*.txt" />
 
+    <!-- License -->
+    <File Path="Packages/FTS_PSU/LICENSE.txt" SourcePath="..\..\..\LICENSE"/>
+    
   </Files>
 
 </Package>
