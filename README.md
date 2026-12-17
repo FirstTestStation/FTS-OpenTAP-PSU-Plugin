@@ -58,6 +58,13 @@ To install the `FTS_PSU` plugin, two methods are available: download the TapPack
     - Click on the **`+`** button to open the file explorer, navigate to the downloaded file, and select the **TapPackage** to install.
     - Once the installation is complete, close the Package Manager.
 
+    Alternatively, install it from the command line:
+    ```sh
+    tap package install -f FTS_PSU.<version>.TapPackage
+    ```
+
+> **Note:** Only install packages from the **Releases** section for normal use. They are built from a tagged commit and carry a clean version number (for example `1.0.0`). Versions with a pre-release suffix (`-beta`, `-rc`, `-alpha`) are development builds.
+
 ### Method 2: Clone and Build
 
 1. **Clone the Repository**:
@@ -65,12 +72,21 @@ To install the `FTS_PSU` plugin, two methods are available: download the TapPack
     git clone https://github.com/FirstTestStation/FTS-OpenTAP-PSU-Plugin.git
     ```
 
-2. **Build and Pack** the project in Visual Studio (see the *Build* section).
+2. **Choose the version to build**. The package version is computed by Git (see *Versioning*). To build a released version, check out its tag; otherwise you get a pre-release version of the current commit:
+    ```sh
+    cd FTS-OpenTAP-PSU-Plugin
+    git checkout v1.0.0
+    ```
+    Do not use a shallow clone (`--depth`): the version calculation needs the commit history and the tags.
 
-3. **Install the Package using the OpenTAP Package Manager**:
+3. **Build and Pack** the project in Visual Studio (see the *Build* section).
+
+4. **Install the Package using the OpenTAP Package Manager**:
     - Launch the OpenTAP Package Manager.
     - Click on the **`+`** button to open the file explorer, navigate to the cloned directory (`bin/release/*.TapPackage`), and select the **TapPackage** to install.
     - Once the installation is complete, close the Package Manager.
+
+> **Note:** The validation TapPlans record the package version they were saved with (for example `^1.0.0`). A pre-release build such as `1.0.0-beta.N` does not satisfy this requirement, and the plans then fail to load with a version error. Build from a release tag to avoid it.
 
 ---
 
@@ -155,17 +171,72 @@ Parameterized commands use the placeholders `{Value}`, `{Value1}` and `{Value2}`
 ### Prerequisites
 - Visual Studio 2022 or later with the .NET 9 SDK (`net9.0-windows`)
 - OpenTAP 9.x (restored automatically through the `OpenTAP` NuGet package)
+- Git, with the full history and the tags of the repository (no shallow clone)
 
 To set up the development environment, you can follow the [OpenTAP SDK YouTube tutorial](https://www.youtube.com/watch?v=BXTiCLEXcwI&list=PLdeXOCgDt7jhuDA_tVp3joJG0cV3Lzvo2&index=1).
+
+### Versioning
+
+The package version follows [semantic versioning](https://semver.org/) and is computed by OpenTAP's *Git assisted versioning*:
+
+- `package.xml` uses `Version="$(GitVersion)"`, and the DLL receives the same version (`SetAssemblyInfo`).
+- The `.gitversion` file at the root of the repository sets the first three numbers (`X.Y.Z`):
+  ```
+  version = 1.0.0
+  ```
+- The rest of the version comes from the Git history:
+
+| Build from | Resulting version | Use |
+|---|---|---|
+| Commit with an **annotated tag** `vX.Y.Z` | `X.Y.Z` | Release |
+| Branch `main` / `master` / `develop`, no tag | `X.Y.Z-beta.N+<hash>` | Development |
+| Branch `release…`, no tag | `X.Y.Z-rc.M+<hash>` | Release candidate |
+| Any other branch | `X.Y.Z-alpha.N.M+<hash>.<branch>` | Feature work |
+
+Only **annotated** tags are recognized; lightweight tags are ignored.
+
+To preview the version that will be generated, run `tap sdk gitversion` with the OpenTAP command line. `tap` is usually not on the `PATH`, so run it from the project output folder (the folder containing `tap.exe`, `FTS_PSU\bin\Release` after a build). In PowerShell, the current folder is not searched, so the command must start with `.\` (or `./`):
+
+```powershell
+cd FTS_PSU\bin\Release
+.\tap sdk gitversion
+```
+
+Example of output for a commit without a release tag: `1.0.0-beta.1.1+56b2f910`. For a tagged commit the output is exactly `1.0.0`.
+
+> **Note:** The command finds the Git repository from the current folder, so it works as long as the folder is inside the repository. If you run `tap` from another location (for example the OpenTAP installation folder), add `--dir "<repository folder>"`.
+
+Choose the number in `.gitversion` according to the type of change:
+
+| Change | Version increment |
+|---|---|
+| Bug fix | patch (`1.0.0` → `1.0.1`) |
+| Backward-compatible addition (for example a new instrument XML) | minor (`1.1.0`) |
+| Change that breaks existing TapPlans (for example renaming or removing an alias) | major (`2.0.0`) |
 
 ### Build and Pack (Visual Studio)
 
 1. Clone the plugin repository and load the `.csproj` file in Visual Studio.
-2. Set the package version in `package.xml` (`Version` attribute of the `<Package>` element); it is also applied to the DLL.
+2. Check the version with `.\tap sdk gitversion`, run from `FTS_PSU\bin\Release` (see *Versioning*).
 3. Set the configuration to **Release** (the package is only created in Release).
 4. In Solution Explorer, right-click the project and select **Pack**.
 
 This builds the plugin and produces `FTS_PSU.<version>.TapPackage` containing the DLL, the XML definition files (`PsuModels/`) and the validation files (`Validation/`: TapPlans and `PSU.TapSettings`).
+
+### Releasing a new version
+
+1. Update `version` in `.gitversion` for the new release (skip this step if the number is unchanged).
+2. Commit all changes, including the updated validation plans.
+3. Create and push an annotated tag:
+   ```sh
+   git tag -a v1.0.0 -m "version 1.0.0"
+   git push origin v1.0.0
+   ```
+4. Check that `.\tap sdk gitversion` returns exactly `1.0.0`, then build in **Release** and pack.
+5. Install the resulting package, open and save the validation TapPlans once so that they record the released version, and run them.
+6. Attach `FTS_PSU.1.0.0.TapPackage` to a GitHub release (and publish it to the OpenTAP package repository).
+
+> **Warning:** Never move or reuse a tag after a package has been published. Fix the problem in a new patch version instead.
 
 ---
 
